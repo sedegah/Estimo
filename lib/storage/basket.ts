@@ -5,7 +5,7 @@
  * reload without a backend. Components subscribe to BASKET_EVENT for updates.
  */
 import type { BasketItem } from "@/lib/types";
-import { ALLOWANCE_PRICES_GHS, type PriceEntry } from "@/lib/quantity-engine/catalogue";
+import type { PriceEntry } from "@/lib/quantity-engine/catalogue";
 
 const STORAGE_KEY = "estimo_guest_estimate_v1";
 
@@ -14,6 +14,7 @@ export const BASKET_EVENT = "estimo-basket-change";
 export function hydrateBasketPrices(
   items: BasketItem[],
   prices: Record<string, PriceEntry>,
+  allowances: Record<string, number> = {},
 ): { items: BasketItem[]; changed: boolean } {
   let changed = false;
   const next = items.map((item) => {
@@ -36,11 +37,11 @@ export function hydrateBasketPrices(
       }
       return item;
     }
-    if (item.priceGhs == null && ALLOWANCE_PRICES_GHS[item.materialId] !== undefined) {
+    if (item.priceGhs == null && allowances[item.materialId] !== undefined) {
       changed = true;
       return {
         ...item,
-        priceGhs: ALLOWANCE_PRICES_GHS[item.materialId],
+        priceGhs: allowances[item.materialId],
         brandName: item.brandName ?? "ESTIMO allowance",
         supplierName: item.supplierName ?? "allowance",
       };

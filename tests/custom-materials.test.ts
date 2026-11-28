@@ -10,6 +10,7 @@ import {
   type SearchableCatalogueItem,
 } from "../lib/custom-materials.ts";
 import { hydrateBasketPrices } from "../lib/storage/basket.ts";
+import { ALLOWANCE_PRICES_GHS } from "../lib/quantity-engine/catalogue.ts";
 import { pricedTotal } from "../lib/estimate-total.ts";
 
 test("custom materials calculate amount, total, and integrate into estimate lines", () => {
@@ -80,6 +81,7 @@ test("hydrateBasketPrices fills missing or updated prices from live catalogue an
     {
       "mat-sws-soc-13a-2g": { price: 50, brand: "UNO", source: "live", updatedAt: "2026-01-01" },
     },
+    ALLOWANCE_PRICES_GHS,
   );
   assert.equal(changed, true);
   assert.equal(items[0]?.priceGhs, 50);

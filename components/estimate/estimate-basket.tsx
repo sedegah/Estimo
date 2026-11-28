@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { formatGhs, materialUnitLabel } from "@/lib/format";
+import { ALLOWANCE_PRICES_GHS } from "@/lib/quantity-engine/catalogue";
 import { BASKET_EVENT, hydrateBasketPrices, readBasket, writeBasket } from "@/lib/storage/basket";
 import { fetchLivePrices } from "@/lib/estimate-live";
 import { saveEstimate } from "@/lib/storage/saved-estimates";
@@ -48,7 +49,7 @@ export function EstimateBasket() {
     void fetchLivePrices()
       .then((prices) => {
         if (cancelled) return;
-        const { items: hydrated, changed } = hydrateBasketPrices(readBasket(), prices);
+        const { items: hydrated, changed } = hydrateBasketPrices(readBasket(), prices, ALLOWANCE_PRICES_GHS);
         if (changed) {
           setItems(hydrated);
           writeBasket(hydrated);
