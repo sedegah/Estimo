@@ -44,6 +44,14 @@ const CODE_FOR_PROJECT_TYPE: Record<string, string> = Object.fromEntries(
   Object.entries(PROJECT_TYPE_FOR_CODE).map(([code, projectType]) => [projectType, code]),
 );
 import { pricedCount, pricedTotal } from "@/lib/estimate-total";
+import {
+  CUSTOM_MATERIAL_UNITS,
+  customMaterialAmount,
+  customMaterialsToEstimateLines,
+  customMaterialsTotal,
+  parseCustomMaterials,
+  type CustomMaterial,
+} from "@/lib/custom-materials";
 import { unitLabel, formatGhs } from "@/lib/format";
 import { readBasket, writeBasket } from "@/lib/storage/basket";
 import { listSavedEstimates, saveEstimate, updateSavedEstimate } from "@/lib/storage/saved-estimates";
@@ -261,6 +269,11 @@ export function QuantityView(props: Props) {
   const [added, setAdded] = useState("");
   const [instances, setInstances] = useState<SpecialLoadInstance[]>(openingDefaults.instances);
   const [openLoadId, setOpenLoadId] = useState<string | null>(null);
+  const [customMaterials, setCustomMaterials] = useState<CustomMaterial[]>([]);
+  const [customName, setCustomName] = useState("");
+  const [customQty, setCustomQty] = useState("1");
+  const [customUnit, setCustomUnit] = useState("No.");
+  const [customUnitCost, setCustomUnitCost] = useState("");
 
   /** Loads offered for the rooms in this plan, per the rulebook's space_context. */
   const availableLoads = useMemo(() => {
@@ -305,6 +318,7 @@ export function QuantityView(props: Props) {
         overrides?: PointOverride[];
         loads?: string[];
         specialLoadInstances?: unknown[];
+        customMaterials?: unknown[];
       };
       if (draft.templateId && props.spacesByTemplate[draft.templateId] && Array.isArray(draft.spaces)) {
         const restoredTemplate = props.templates.find((entry) => entry.id === draft.templateId);
@@ -315,6 +329,7 @@ export function QuantityView(props: Props) {
         const draftSpaces = tidyNames(draft.spaces);
         setSpecLevel(draft.specLevel ?? "standard");
         setSpaces(draftSpaces);
+        setCustomMaterials(parseCustomMaterials(draft.customMaterials));
         // new drafts carry whole instances; older ones only carried load keys
         const stored = dedupeLoads(parseSpecialLoadInstances(draft.specialLoadInstances));
         const defaults = defaultPlanAdditions({
@@ -546,8 +561,10 @@ export function QuantityView(props: Props) {
     [result.materialQuantities, livePrices, catalogueMap],
   );
 
-  const total = pricedTotal(lines);
-  const pricedCountValue = pricedCount(lines);
+  const customTotal = useMemo(() => customMaterialsTotal(customMaterials), [customMaterials]);
+  const total = Math.round((pricedTotal(lines) + customTotal) * 100) / 100;
+  const pricedCountValue = pricedCount(lines) + customMaterials.length;
+  const totalMaterialsCount = lines.length + customMaterials.length;
 
   /**
    * Warnings the estimate must show: the engine's own, plus any price-list problem that
@@ -579,19 +596,23 @@ export function QuantityView(props: Props) {
           spaces,
           overrides,
           specialLoadInstances: instances,
+          customMaterials,
           bill: {
-            totalGhs: pricedTotal(lines),
-            lines: lines.map((line) => ({
-              name: line.catalogueName,
-              quantity: Math.max(1, Math.ceil(line.purchaseQuantity)),
-              unit: line.catalogueUnit,
-              priceGhs: line.unitPrice,
-            })),
+            totalGhs: total,
+            lines: [
+              ...lines.map((line) => ({
+                name: line.catalogueName,
+                quantity: Math.max(1, Math.ceil(line.purchaseQuantity)),
+                unit: line.catalogueUnit,
+                priceGhs: line.unitPrice,
+              })),
+              ...customMaterialsToEstimateLines(customMaterials),
+            ],
           },
         }),
       );
     } catch {}
-  }, [hydrated, templateId, projectType, props.templateCode, specLevel, spaces, overrides, instances, lines]);
+  }, [hydrated, templateId, projectType, props.templateCode, specLevel, spaces, overrides, instances, customMaterials, lines, total]);
 
   /** What each configured load costs on its own, and how much of it has no price yet. */
   const loadCosts = useMemo(() => {
@@ -722,12 +743,15 @@ export function QuantityView(props: Props) {
   const saveEstimateNow = async () => {
     const pricesNow = await loadPrices();
     const saveLines = priceQuantities(result.materialQuantities, pricesNow, catalogueMap);
-    const saveItems = saveLines.map((line) => ({
-      name: line.catalogueName,
-      quantity: Math.max(1, Math.ceil(line.purchaseQuantity)),
-      unit: line.catalogueUnit,
-      priceGhs: line.unitPrice,
-    }));
+    const saveItems = [
+      ...saveLines.map((line) => ({
+        name: line.catalogueName,
+        quantity: Math.max(1, Math.ceil(line.purchaseQuantity)),
+        unit: line.catalogueUnit,
+        priceGhs: line.unitPrice,
+      })),
+      ...customMaterialsToEstimateLines(customMaterials),
+    ];
     const saveTotal = pricedTotal(saveItems);
     const counts = {
       lights: result.totals.lighting_points,
@@ -758,6 +782,7 @@ export function QuantityView(props: Props) {
         overrides,
         specialLoads: instances.map((instance) => instance.load_key),
         specialLoadInstances: instances,
+        customMaterials,
       },
     };
     const saved = existing ? updateSavedEstimate(existing.id, payload) : saveEstimate(payload);
@@ -782,13 +807,16 @@ export function QuantityView(props: Props) {
       template: props.templateCode ?? "HOME-2B",
       specLevel,
       subtitle: `${spaces.length} spaces · ${specLevel}`,
-      items: lines.map((line) => ({
-        name: line.catalogueName,
-        quantity: Math.max(1, Math.ceil(line.purchaseQuantity)),
-        unit: line.catalogueUnit,
-        priceGhs: line.unitPrice,
-      })),
-      total: pricedTotal(lines),
+      items: [
+        ...lines.map((line) => ({
+          name: line.catalogueName,
+          quantity: Math.max(1, Math.ceil(line.purchaseQuantity)),
+          unit: line.catalogueUnit,
+          priceGhs: line.unitPrice,
+        })),
+        ...customMaterialsToEstimateLines(customMaterials),
+      ],
+      total,
       // the document prints the same configured loads, sizes and costs the screen shows
       specialLoads: instances.map((instance) => instance.load_key),
       specialLoadsDetail: result.specialLoadBreakdown.map((entry) => ({
@@ -1214,23 +1242,176 @@ export function QuantityView(props: Props) {
                   </tr>
                 );
               })}
+              {customMaterials.map((item) => {
+                const amount = customMaterialAmount(item);
+                return (
+                  <tr key={item.id}>
+                    <td>
+                      <div className="quantities-material">
+                        <span>{item.name}</span>
+                        <span className="quantities-confidence is-custom">custom</span>
+                        <button
+                          type="button"
+                          className="quantities-icon-btn is-danger"
+                          aria-label={`Remove ${item.name}`}
+                          onClick={() => {
+                            setCustomMaterials((current) => current.filter((entry) => entry.id !== item.id));
+                            setAdded("");
+                          }}
+                        >
+                          ×
+                        </button>
+                      </div>
+                    </td>
+                    <td className="is-num">
+                      <input
+                        className="quantities-inline-input"
+                        type="number"
+                        min={0.01}
+                        step="any"
+                        aria-label={`${item.name} quantity`}
+                        value={item.quantity}
+                        onChange={(event) => {
+                          const next = Number(event.target.value);
+                          if (!Number.isFinite(next) || next <= 0) return;
+                          setCustomMaterials((current) =>
+                            current.map((entry) => (entry.id === item.id ? { ...entry, quantity: next } : entry)),
+                          );
+                          setAdded("");
+                        }}
+                      />
+                      <span className="quantities-unit">{unitLabel(item.unit)}</span>
+                    </td>
+                    <td className="is-num is-muted">—</td>
+                    <td className="is-num">
+                      <input
+                        className="quantities-inline-input"
+                        type="number"
+                        min={0}
+                        step="0.01"
+                        aria-label={`${item.name} unit cost`}
+                        value={item.unitCostGhs}
+                        onChange={(event) => {
+                          const next = Number(event.target.value);
+                          if (!Number.isFinite(next) || next < 0) return;
+                          setCustomMaterials((current) =>
+                            current.map((entry) => (entry.id === item.id ? { ...entry, unitCostGhs: next } : entry)),
+                          );
+                          setAdded("");
+                        }}
+                      />
+                    </td>
+                    <td className="is-num">{money(amount)}</td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
 
+        <form
+          className="quantities-custom-form"
+          onSubmit={(event) => {
+            event.preventDefault();
+            const trimmed = customName.trim();
+            const qty = Number(customQty);
+            const cost = Number(customUnitCost);
+            if (!trimmed || !Number.isFinite(qty) || qty <= 0 || !Number.isFinite(cost) || cost < 0) return;
+            const id = `custom-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+            setCustomMaterials((current) => [
+              ...current,
+              {
+                id,
+                name: trimmed,
+                quantity: Math.round(qty * 100) / 100,
+                unit: customUnit,
+                unitCostGhs: Math.round(cost * 100) / 100,
+              },
+            ]);
+            setCustomName("");
+            setCustomQty("1");
+            setCustomUnitCost("");
+            setAdded("");
+          }}
+        >
+          <div className="quantities-custom-fields">
+            <label className="is-grow">
+              <span>Material not in list</span>
+              <input
+                type="text"
+                placeholder="e.g. 12kVA Voltage Regulator"
+                value={customName}
+                onChange={(event) => setCustomName(event.target.value)}
+              />
+            </label>
+            <label className="is-sm">
+              <span>Quantity</span>
+              <input
+                type="number"
+                min={0.01}
+                step="any"
+                value={customQty}
+                onChange={(event) => setCustomQty(event.target.value)}
+              />
+            </label>
+            <label className="is-sm">
+              <span>Unit</span>
+              <select value={customUnit} onChange={(event) => setCustomUnit(event.target.value)}>
+                {CUSTOM_MATERIAL_UNITS.map((option) => (
+                  <option key={option.value} value={option.value}>{option.label}</option>
+                ))}
+              </select>
+            </label>
+            <label className="is-sm">
+              <span>Unit cost (GHS)</span>
+              <input
+                type="number"
+                min={0}
+                step="0.01"
+                placeholder="0.00"
+                value={customUnitCost}
+                onChange={(event) => setCustomUnitCost(event.target.value)}
+              />
+            </label>
+            <div className="quantities-custom-preview">
+              <span>Amount</span>
+              <strong>
+                {money(
+                  customMaterialAmount({
+                    quantity: Number(customQty) || 0,
+                    unitCostGhs: Number(customUnitCost) || 0,
+                  }),
+                )}
+              </strong>
+            </div>
+            <button
+              className="btn-outline btn-small"
+              type="submit"
+              disabled={
+                !customName.trim() ||
+                !(Number(customQty) > 0) ||
+                customUnitCost.trim() === "" ||
+                !(Number(customUnitCost) >= 0)
+              }
+            >
+              + Add material
+            </button>
+          </div>
+        </form>
+
         <div className="quantities-total">
           <div>
-            <span>{pricedCountValue} of {lines.length} materials priced</span>
+            <span>{pricedCountValue} of {totalMaterialsCount} materials priced</span>
             <strong>{money(total)}</strong>
           </div>
-          <button className="btn-outline" type="button" onClick={() => void downloadEstimatePdf()} disabled={!lines.length}>
+          <button className="btn-outline" type="button" onClick={() => void downloadEstimatePdf()} disabled={!totalMaterialsCount}>
             Download PDF
           </button>
           <button
             className="btn-amber"
             type="button"
             onClick={addToEstimate}
-            disabled={!lines.length || added.startsWith("Estimate saved")}
+            disabled={!totalMaterialsCount || added.startsWith("Estimate saved")}
           >
             {added.startsWith("Estimate saved") ? "Saved" : "Save estimate"}
           </button>

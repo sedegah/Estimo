@@ -10,6 +10,7 @@ import {
   type SpaceRouteRow,
   type SpecialLoadInstance,
 } from "@/lib/quantity-engine/special-loads";
+import { customMaterialsTotal, parseCustomMaterials } from "@/lib/custom-materials";
 import type { CatalogueMaterial, SavedEstimate } from "@/lib/types";
 import globalParameters from "@/lib/data/quantity-engine/global_parameters.json";
 import roomRules from "@/lib/data/quantity-engine/room_rules.json";
@@ -403,8 +404,9 @@ export function priceSavedEstimate(
         templateId,
         spaces,
       });
+  const customTotal = customMaterialsTotal(parseCustomMaterials(quantities.customMaterials));
   try {
-    return liveEstimate({
+    const baseTotal = liveEstimate({
       templateId,
       specLevel: (quantities.specLevel ?? "standard") as SpecLevel,
       spaces,
@@ -416,6 +418,7 @@ export function priceSavedEstimate(
         ? quantities.specialLoadInstances
         : priced?.instances,
     }).total;
+    return Math.round((baseTotal + customTotal) * 100) / 100;
   } catch {
     return null;
   }

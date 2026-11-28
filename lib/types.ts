@@ -1,6 +1,7 @@
 /** Domain types shared across the ESTIMO app. */
 
 import type { SpecialLoadInstance } from "@/lib/quantity-engine/special-loads";
+import type { CustomMaterial } from "@/lib/custom-materials";
 
 export type CatalogueMaterial = {
   id: string;
@@ -62,6 +63,8 @@ export type SavedQuantities = {
   specialLoads?: string[];
   /** The configured loads behind those keys, so a reopened estimate keeps its sizing. */
   specialLoadInstances?: SpecialLoadInstance[];
+  /** Customer-added materials that are not in the built-in catalogue. */
+  customMaterials?: CustomMaterial[];
 };
 
 export type SavedEstimate = {

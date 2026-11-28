@@ -30,6 +30,12 @@ import {
   templateForCode,
 } from "@/lib/estimate-live";
 import { parseSpecialLoadInstances, type SpecialLoadInstance } from "@/lib/quantity-engine/special-loads";
+import {
+  customMaterialsToEstimateLines,
+  customMaterialsTotal,
+  parseCustomMaterials,
+  type CustomMaterial,
+} from "@/lib/custom-materials";
 import type { SpecLevel } from "@/lib/quantity-engine/types";
 import type { PointOverride, SpaceInput } from "@/lib/quantity-engine/types";
 import { saveEstimate } from "@/lib/storage/saved-estimates";
@@ -112,6 +118,7 @@ function SetupContent() {
     spaces: SpaceInput[];
     overrides: PointOverride[];
     instances: SpecialLoadInstance[];
+    customMaterials: CustomMaterial[];
     bill: { totalGhs: number; lines: { name: string; quantity: number; unit: string; priceGhs: number | null }[] } | null;
   } | null>(null);
 
@@ -171,6 +178,7 @@ function SetupContent() {
           spaces?: SpaceInput[];
           overrides?: PointOverride[];
           specialLoadInstances?: unknown[];
+          customMaterials?: unknown[];
           bill?: { totalGhs?: number; lines?: unknown[] };
         };
         if (!Array.isArray(draft.spaces)) {
@@ -225,6 +233,7 @@ function SetupContent() {
           spaces: draft.spaces,
           overrides: draft.overrides ?? [],
           instances: parseSpecialLoadInstances(draft.specialLoadInstances),
+          customMaterials: parseCustomMaterials(draft.customMaterials),
           bill,
         });
       } catch {
@@ -308,18 +317,29 @@ function SetupContent() {
    * The itemized bill is the price. When it has published a bill, these are its own lines
    * and its own total; only a plan that has never been opened itemized is priced here.
    */
+  const customMaterials = carried?.customMaterials ?? [];
+  const customLines = customMaterialsToEstimateLines(customMaterials);
+  const customTotal = customMaterialsTotal(customMaterials);
+
   const estimateLines =
-    carried?.bill?.lines ??
-    live.lines.map((line) => ({
-      name: line.catalogueName,
-      quantity: Math.max(1, Math.ceil(line.purchaseQuantity)),
-      unit: line.catalogueUnit,
-      priceGhs: line.unitPrice,
-    }));
-  const total = carried?.bill?.totalGhs ?? live.total;
+    carried?.bill?.lines ?? [
+      ...live.lines.map((line) => ({
+        name: line.catalogueName,
+        quantity: Math.max(1, Math.ceil(line.purchaseQuantity)),
+        unit: line.catalogueUnit,
+        priceGhs: line.unitPrice,
+      })),
+      ...customLines.map((line) => ({
+        name: line.name,
+        quantity: line.quantity,
+        unit: line.unit,
+        priceGhs: line.priceGhs ?? null,
+      })),
+    ];
+  const total = carried?.bill?.totalGhs ?? Math.round((live.total + customTotal) * 100) / 100;
   const pricedCountValue = carried?.bill
     ? carried.bill.lines.filter((line) => line.priceGhs != null).length
-    : live.pricedCount;
+    : live.pricedCount + customMaterials.length;
   const fittingsLabel = FITTINGS.find((entry) => entry.value === quality)?.label ?? "Standard";
   const spaces = planSpaces.length;
 
@@ -338,6 +358,7 @@ function SetupContent() {
           spaces: planSpaces,
           overrides: planOverrides,
           specialLoadInstances: instances,
+          customMaterials,
         }),
       );
     } catch {}
@@ -430,6 +451,7 @@ function SetupContent() {
           spaces: carried.spaces,
           overrides: carried.overrides,
           specialLoadInstances: carried.instances,
+          customMaterials: carried.customMaterials,
         }),
       );
     } catch {}
