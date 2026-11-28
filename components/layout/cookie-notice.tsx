@@ -8,12 +8,24 @@ import { COOKIE_NOTICE_OPEN_EVENT, COOKIE_NOTICE_STORAGE_KEY } from "@/lib/cooki
 const AUTH_ROUTES = ["/signin", "/signup", "/sso-callback"];
 const APP_ROUTES = ["/dashboard", "/estimates", "/projects", "/settings"];
 
-/** Local calendar day, so the notice appears at most once per day in the visitor's timezone. */
-function todayKey(): string {
-  const now = new Date();
-  const month = String(now.getMonth() + 1).padStart(2, "0");
-  const day = String(now.getDate()).padStart(2, "0");
-  return `${now.getFullYear()}-${month}-${day}`;
+function hasSeenCookieNotice(): boolean {
+  try {
+    if (window.localStorage.getItem(COOKIE_NOTICE_STORAGE_KEY)) return true;
+  } catch {}
+  try {
+    return document.cookie.split(";").some((entry) => entry.trim().startsWith(`${COOKIE_NOTICE_STORAGE_KEY}=`));
+  } catch {
+    return false;
+  }
+}
+
+function markCookieNoticeSeen(): void {
+  try {
+    window.localStorage.setItem(COOKIE_NOTICE_STORAGE_KEY, "seen");
+  } catch {}
+  try {
+    document.cookie = `${COOKIE_NOTICE_STORAGE_KEY}=1; max-age=31536000; path=/; SameSite=Lax`;
+  } catch {}
 }
 
 export function CookieNotice() {
@@ -29,30 +41,16 @@ export function CookieNotice() {
     if (typeof window === "undefined") return;
 
     let timer: number | undefined;
-    const today = todayKey();
 
-    const rememberToday = () => {
-      try {
-        window.localStorage.setItem(COOKIE_NOTICE_STORAGE_KEY, today);
-      } catch {
-        // The notice can still close for this visit.
-      }
-    };
-
-    try {
-      if (window.localStorage.getItem(COOKIE_NOTICE_STORAGE_KEY) !== today) {
-        timer = window.setTimeout(() => {
-          setOpen(true);
-          rememberToday();
-        }, 850);
-      }
-    } catch {
-      // Storage is blocked; still show the notice for this visit.
-      timer = window.setTimeout(() => setOpen(true), 850);
+    if (!hasSeenCookieNotice()) {
+      timer = window.setTimeout(() => {
+        setOpen(true);
+        markCookieNoticeSeen();
+      }, 850);
     }
 
     const reopen = () => {
-      rememberToday();
+      markCookieNoticeSeen();
       setOpen(true);
     };
     window.addEventListener(COOKIE_NOTICE_OPEN_EVENT, reopen);
@@ -74,11 +72,7 @@ export function CookieNotice() {
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setOpen(false);
-        try {
-          window.localStorage.setItem(COOKIE_NOTICE_STORAGE_KEY, todayKey());
-        } catch {
-          // The notice can still close for this visit.
-        }
+        markCookieNoticeSeen();
       }
     };
 
@@ -92,11 +86,7 @@ export function CookieNotice() {
 
   const dismiss = () => {
     setOpen(false);
-    try {
-      window.localStorage.setItem(COOKIE_NOTICE_STORAGE_KEY, todayKey());
-    } catch {
-      // The notice can still close for this visit.
-    }
+    markCookieNoticeSeen();
   };
 
   if (hidden || !open) return null;
