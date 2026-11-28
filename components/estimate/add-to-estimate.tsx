@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { BASKET_EVENT, readBasket, writeBasket } from "@/lib/storage/basket";
+import { BASKET_EVENT, hydrateBasketPrices, readBasket, writeBasket } from "@/lib/storage/basket";
+import { fetchLivePrices } from "@/lib/estimate-live";
 import type { BasketItem } from "@/lib/types";
 
 type Props = {
@@ -36,6 +37,14 @@ export function AddToEstimateButton({ item, variant = "primary", label = "+ Add 
     }
     writeBasket([...current, { ...item, quantity: 1 }]);
     setAdded(true);
+    if (item.priceGhs == null) {
+      void fetchLivePrices()
+        .then((prices) => {
+          const { items: hydrated, changed } = hydrateBasketPrices(readBasket(), prices);
+          if (changed) writeBasket(hydrated);
+        })
+        .catch(() => undefined);
+    }
   };
 
   const removed = removeLabel ?? (variant === "outline" ? "Remove" : "Remove from estimate");

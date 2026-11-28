@@ -9,6 +9,7 @@ import {
   searchCatalogueSuggestions,
   type SearchableCatalogueItem,
 } from "../lib/custom-materials.ts";
+import { hydrateBasketPrices } from "../lib/storage/basket.ts";
 import { pricedTotal } from "../lib/estimate-total.ts";
 
 test("custom materials calculate amount, total, and integrate into estimate lines", () => {
@@ -48,4 +49,40 @@ test("searchCatalogueSuggestions matches multi-word queries and ranks name match
     ["1"],
   );
   assert.deepEqual(searchCatalogueSuggestions(items, "   "), []);
+});
+
+test("hydrateBasketPrices fills missing or updated prices from live catalogue and allowances", () => {
+  const { items, changed } = hydrateBasketPrices(
+    [
+      {
+        materialId: "mat-sws-soc-13a-2g",
+        name: "13A Double Socket",
+        category: "Switches & Sockets",
+        unit: "No.",
+        quantity: 2,
+        priceGhs: null,
+        brandName: null,
+        supplierName: null,
+        verifiedAt: null,
+      },
+      {
+        materialId: "mat-fan-ceiling-56",
+        name: "56in Ceiling Fan",
+        category: "General Accessories",
+        unit: "No.",
+        quantity: 1,
+        priceGhs: null,
+        brandName: null,
+        supplierName: null,
+        verifiedAt: null,
+      },
+    ],
+    {
+      "mat-sws-soc-13a-2g": { price: 50, brand: "UNO", source: "live", updatedAt: "2026-01-01" },
+    },
+  );
+  assert.equal(changed, true);
+  assert.equal(items[0]?.priceGhs, 50);
+  assert.equal(items[0]?.brandName, "UNO");
+  assert.equal(items[1]?.priceGhs, 480);
 });

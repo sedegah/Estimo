@@ -2,7 +2,14 @@ import Link from "next/link";
 import { AddToEstimateButton } from "@/components/estimate/add-to-estimate";
 import type { CatalogueMaterial } from "@/lib/types";
 
-export function MaterialCard({ material }: { material: CatalogueMaterial }) {
+type PriceInfo = {
+  price: number;
+  brand?: string | null;
+  source?: string | null;
+  updatedAt?: string | null;
+};
+
+export function MaterialCard({ material, price }: { material: CatalogueMaterial; price?: PriceInfo | null }) {
   return (
     <article className="material-result-card">
       <div className="material-result-topline">
@@ -30,10 +37,10 @@ export function MaterialCard({ material }: { material: CatalogueMaterial }) {
             name: material.name,
             category: material.category,
             unit: material.unit,
-            priceGhs: null,
-            brandName: null,
-            supplierName: null,
-            verifiedAt: null,
+            priceGhs: price?.price ?? null,
+            brandName: price?.brand ?? null,
+            supplierName: price?.source ?? null,
+            verifiedAt: price?.updatedAt ?? null,
           }}
         />
         <Link className="btn btn-secondary" href={`/catalogue/${material.id}`}>

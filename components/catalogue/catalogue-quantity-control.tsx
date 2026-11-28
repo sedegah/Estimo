@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { BASKET_EVENT, readBasket, writeBasket } from "@/lib/storage/basket";
+import { BASKET_EVENT, hydrateBasketPrices, readBasket, writeBasket } from "@/lib/storage/basket";
+import { fetchLivePrices } from "@/lib/estimate-live";
 import type { BasketItem } from "@/lib/types";
 
 type Props = { item: Omit<BasketItem, "quantity"> };
@@ -24,8 +25,17 @@ export function CatalogueQuantityControl({ item }: Props) {
   const setTo = (next: number) => {
     const current = readBasket();
     const without = current.filter((entry) => entry.materialId !== item.materialId);
-    writeBasket(next > 0 ? [...without, { ...item, quantity: next }] : without);
+    const updated = next > 0 ? [...without, { ...item, quantity: next }] : without;
+    writeBasket(updated);
     setQuantity(Math.max(0, next));
+    if (next > 0 && item.priceGhs == null) {
+      void fetchLivePrices()
+        .then((prices) => {
+          const { items: hydrated, changed } = hydrateBasketPrices(readBasket(), prices);
+          if (changed) writeBasket(hydrated);
+        })
+        .catch(() => undefined);
+    }
   };
 
   if (quantity === 0) {

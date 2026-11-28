@@ -5,10 +5,50 @@
  * reload without a backend. Components subscribe to BASKET_EVENT for updates.
  */
 import type { BasketItem } from "@/lib/types";
+import { ALLOWANCE_PRICES_GHS, type PriceEntry } from "@/lib/quantity-engine/catalogue";
 
 const STORAGE_KEY = "estimo_guest_estimate_v1";
 
 export const BASKET_EVENT = "estimo-basket-change";
+
+export function hydrateBasketPrices(
+  items: BasketItem[],
+  prices: Record<string, PriceEntry>,
+): { items: BasketItem[]; changed: boolean } {
+  let changed = false;
+  const next = items.map((item) => {
+    const live = prices[item.materialId];
+    if (live) {
+      if (
+        item.priceGhs !== live.price ||
+        item.brandName !== (live.brand ?? item.brandName) ||
+        item.supplierName !== (live.source ?? item.supplierName) ||
+        item.verifiedAt !== (live.updatedAt ?? item.verifiedAt)
+      ) {
+        changed = true;
+        return {
+          ...item,
+          priceGhs: live.price,
+          brandName: live.brand ?? item.brandName,
+          supplierName: live.source ?? item.supplierName,
+          verifiedAt: live.updatedAt ?? item.verifiedAt,
+        };
+      }
+      return item;
+    }
+    if (item.priceGhs == null && ALLOWANCE_PRICES_GHS[item.materialId] !== undefined) {
+      changed = true;
+      return {
+        ...item,
+        priceGhs: ALLOWANCE_PRICES_GHS[item.materialId],
+        brandName: item.brandName ?? "ESTIMO allowance",
+        supplierName: item.supplierName ?? "allowance",
+      };
+    }
+    return item;
+  });
+  return { items: next, changed };
+}
 
 export function readBasket(): BasketItem[] {
   if (typeof window === "undefined") return [];

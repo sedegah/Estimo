@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { formatGhs, materialUnitLabel } from "@/lib/format";
-import { BASKET_EVENT, readBasket, writeBasket } from "@/lib/storage/basket";
+import { BASKET_EVENT, hydrateBasketPrices, readBasket, writeBasket } from "@/lib/storage/basket";
+import { fetchLivePrices } from "@/lib/estimate-live";
 import { saveEstimate } from "@/lib/storage/saved-estimates";
 import type { BasketItem } from "@/lib/types";
 
@@ -38,14 +39,26 @@ export function EstimateBasket() {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
+    let cancelled = false;
     const sync = () => {
       setItems(readBasket());
       setReady(true);
     };
     sync();
+    void fetchLivePrices()
+      .then((prices) => {
+        if (cancelled) return;
+        const { items: hydrated, changed } = hydrateBasketPrices(readBasket(), prices);
+        if (changed) {
+          setItems(hydrated);
+          writeBasket(hydrated);
+        }
+      })
+      .catch(() => undefined);
     window.addEventListener(BASKET_EVENT, sync);
     window.addEventListener("storage", sync);
     return () => {
+      cancelled = true;
       window.removeEventListener(BASKET_EVENT, sync);
       window.removeEventListener("storage", sync);
     };
