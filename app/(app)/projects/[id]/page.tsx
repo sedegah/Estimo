@@ -41,6 +41,7 @@ import {
   getSavedEstimate,
   updateSavedEstimate,
 } from "@/lib/storage/saved-estimates";
+import { customMaterialsToEstimateLines, parseCustomMaterials } from "@/lib/custom-materials";
 import { pushDelete, pushUpdate } from "@/lib/api/estimates";
 import {
   STATUS_LABEL,
@@ -397,6 +398,11 @@ export default function ProjectPage() {
     const savedItems = project.items ?? [];
     /** The stored snapshot is only a fallback for when prices cannot be fetched. */
     const savedTotal = savedItems.length ? pricedTotal(savedItems) : project.totalGhs;
+    // Custom materials are stored in quantities.customMaterials; convert them back to
+    // SavedEstimateItem lines so they can be appended to both the live and fallback lists.
+    const savedCustomLines = customMaterialsToEstimateLines(
+      parseCustomMaterials(takeOff.customMaterials),
+    );
     const liveItems =
       savedPlanLive?.lines.map((line) => ({
         name: line.catalogueName,
@@ -404,8 +410,20 @@ export default function ProjectPage() {
         unit: line.catalogueUnit,
         priceGhs: line.unitPrice,
       })) ?? [];
-    const items = livePrices && savedPlanLive ? liveItems : savedItems;
-    const displayTotal = livePrices && savedPlanLive ? savedPlanLive.total : savedTotal;
+    // When live prices are available use freshly-computed engine lines, but always
+    // append the custom materials the user added manually (they are not in the engine).
+    const items =
+      livePrices && savedPlanLive
+        ? [...liveItems, ...savedCustomLines]
+        : savedItems;
+    const customLinesTotal = savedCustomLines.reduce(
+      (sum, line) => sum + (line.priceGhs ?? 0) * line.quantity,
+      0,
+    );
+    const displayTotal =
+      livePrices && savedPlanLive
+        ? savedPlanLive.total + customLinesTotal
+        : savedTotal;
     const loadDetail = (takeOff.specialLoadInstances ?? []).map((instance) => {
       const entry = savedPlanLive?.result.specialLoadBreakdown.find((row) => row.instanceId === instance.id);
       const pricedMaterials = entry ? priceQuantities(entry.materials, livePrices ?? {}, catalogueMap) : [];
