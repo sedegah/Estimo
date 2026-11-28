@@ -35,6 +35,54 @@ export function customMaterialsToEstimateLines(items: CustomMaterial[]): SavedEs
   }));
 }
 
+export interface SearchableCatalogueItem {
+  id: string;
+  name: string;
+  unit: string;
+  category: string;
+  spec?: string;
+  keywords?: string[];
+}
+
+/**
+ * Searches the catalogue as the user types, matching every space-separated term against
+ * the material name, category, spec, and keywords. Prefix/name matches rank first.
+ */
+export function searchCatalogueSuggestions(
+  materials: SearchableCatalogueItem[],
+  query: string,
+  limit = 8,
+): SearchableCatalogueItem[] {
+  const terms = query
+    .trim()
+    .toLowerCase()
+    .split(/\s+/)
+    .filter(Boolean);
+  if (!terms.length) return [];
+
+  const scored: { item: SearchableCatalogueItem; score: number }[] = [];
+  for (const item of materials) {
+    const nameLower = item.name.toLowerCase();
+    const haystack = [
+      nameLower,
+      item.category.toLowerCase(),
+      (item.spec ?? "").toLowerCase(),
+      ...(item.keywords ?? []).map((kw) => kw.toLowerCase()),
+    ].join(" ");
+    if (!terms.every((term) => haystack.includes(term))) continue;
+
+    let score = 0;
+    if (nameLower.startsWith(terms[0]!)) score += 4;
+    for (const term of terms) {
+      if (nameLower.includes(term)) score += 2;
+    }
+    scored.push({ item, score });
+  }
+
+  scored.sort((a, b) => b.score - a.score || a.item.name.localeCompare(b.item.name));
+  return scored.slice(0, limit).map((entry) => entry.item);
+}
+
 export function parseCustomMaterials(raw: unknown): CustomMaterial[] {
   if (!Array.isArray(raw)) return [];
   const valid: CustomMaterial[] = [];

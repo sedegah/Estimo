@@ -6,6 +6,8 @@ import {
   customMaterialsToEstimateLines,
   customMaterialsTotal,
   parseCustomMaterials,
+  searchCatalogueSuggestions,
+  type SearchableCatalogueItem,
 } from "../lib/custom-materials.ts";
 import { pricedTotal } from "../lib/estimate-total.ts";
 
@@ -28,4 +30,22 @@ test("custom materials calculate amount, total, and integrate into estimate line
     pricedTotal([{ name: "Socket", quantity: 2, unit: "No.", priceGhs: 50 }, ...lines]),
     2000,
   );
+});
+
+test("searchCatalogueSuggestions matches multi-word queries and ranks name matches first", () => {
+  const items: SearchableCatalogueItem[] = [
+    { id: "1", name: "16A Single-Pole MCB", unit: "No.", category: "Circuit Protection", keywords: ["breaker"] },
+    { id: "2", name: "4-Core 6mm² SWA Armoured Cable", unit: "m", category: "Cables & Wires", keywords: ["armoured"] },
+    { id: "3", name: "20mm PVC Conduit", unit: "length", category: "Conduit & Accessories", spec: "3m heavy gauge" },
+  ];
+
+  assert.deepEqual(
+    searchCatalogueSuggestions(items, "swa 6mm").map((i) => i.id),
+    ["2"],
+  );
+  assert.deepEqual(
+    searchCatalogueSuggestions(items, "breaker").map((i) => i.id),
+    ["1"],
+  );
+  assert.deepEqual(searchCatalogueSuggestions(items, "   "), []);
 });

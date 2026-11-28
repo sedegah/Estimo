@@ -50,7 +50,9 @@ import {
   customMaterialsToEstimateLines,
   customMaterialsTotal,
   parseCustomMaterials,
+  searchCatalogueSuggestions,
   type CustomMaterial,
+  type SearchableCatalogueItem,
 } from "@/lib/custom-materials";
 import { unitLabel, formatGhs } from "@/lib/format";
 import { readBasket, writeBasket } from "@/lib/storage/basket";
@@ -84,6 +86,7 @@ interface Props {
   assemblies: AssemblyRow[];
   assemblyItems: AssemblyItemRow[];
   catalogue: Record<string, CatalogueMaterialInfo>;
+  allMaterials?: SearchableCatalogueItem[];
   prices: Record<string, PriceEntry>;
   specialLoads?: { load_key: string; space_context: string; selection_mode: string; default_enabled: boolean; circuit_policy: string; notes: string }[];
   /** Published DB-to-space distances, so a load's route starts from the real plan. */
@@ -274,6 +277,22 @@ export function QuantityView(props: Props) {
   const [customQty, setCustomQty] = useState("1");
   const [customUnit, setCustomUnit] = useState("No.");
   const [customUnitCost, setCustomUnitCost] = useState("");
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const [activeSuggestion, setActiveSuggestion] = useState(0);
+
+  const suggestions = useMemo(
+    () => searchCatalogueSuggestions(props.allMaterials ?? [], customName),
+    [props.allMaterials, customName],
+  );
+
+  const pickSuggestion = (item: SearchableCatalogueItem) => {
+    setCustomName(item.name);
+    setCustomUnit(item.unit || "No.");
+    const livePrice = livePrices[item.id]?.price;
+    setCustomUnitCost(typeof livePrice === "number" ? String(livePrice) : "");
+    setShowSuggestions(false);
+    setActiveSuggestion(0);
+  };
 
   /** Loads offered for the rooms in this plan, per the rulebook's space_context. */
   const availableLoads = useMemo(() => {
@@ -1335,14 +1354,70 @@ export function QuantityView(props: Props) {
           }}
         >
           <div className="quantities-custom-fields">
-            <label className="is-grow">
-              <span>Material not in list</span>
+            <label className="is-grow quantities-suggest-wrap">
+              <span>Search catalogue or add custom material</span>
               <input
                 type="text"
-                placeholder="e.g. 12kVA Voltage Regulator"
+                role="combobox"
+                aria-expanded={showSuggestions && suggestions.length > 0}
+                aria-autocomplete="list"
+                placeholder="Type to search (e.g. SWA cable, MCB, Voltage Regulator)…"
                 value={customName}
-                onChange={(event) => setCustomName(event.target.value)}
+                onFocus={() => setShowSuggestions(true)}
+                onBlur={() => setShowSuggestions(false)}
+                onChange={(event) => {
+                  setCustomName(event.target.value);
+                  setShowSuggestions(true);
+                  setActiveSuggestion(0);
+                }}
+                onKeyDown={(event) => {
+                  if (!showSuggestions || !suggestions.length) return;
+                  if (event.key === "ArrowDown") {
+                    event.preventDefault();
+                    setActiveSuggestion((idx) => (idx + 1) % suggestions.length);
+                  } else if (event.key === "ArrowUp") {
+                    event.preventDefault();
+                    setActiveSuggestion((idx) => (idx - 1 + suggestions.length) % suggestions.length);
+                  } else if (event.key === "Enter") {
+                    const picked = suggestions[activeSuggestion];
+                    if (picked) {
+                      event.preventDefault();
+                      pickSuggestion(picked);
+                    }
+                  } else if (event.key === "Escape") {
+                    setShowSuggestions(false);
+                  }
+                }}
               />
+              {showSuggestions && customName.trim().length > 0 && suggestions.length > 0 ? (
+                <ul className="quantities-suggest-list" role="listbox">
+                  {suggestions.map((item, idx) => {
+                    const livePrice = livePrices[item.id]?.price;
+                    return (
+                      <li
+                        key={item.id}
+                        role="option"
+                        aria-selected={idx === activeSuggestion}
+                        className={
+                          idx === activeSuggestion ? "quantities-suggest-item is-active" : "quantities-suggest-item"
+                        }
+                        onMouseDown={(event) => {
+                          event.preventDefault();
+                          pickSuggestion(item);
+                        }}
+                      >
+                        <div>
+                          <strong>{item.name}</strong>
+                          <small>{item.category} · {unitLabel(item.unit)}</small>
+                        </div>
+                        <span className="quantities-suggest-price">
+                          {typeof livePrice === "number" ? money(livePrice) : "Enter price"}
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : null}
             </label>
             <label className="is-sm">
               <span>Quantity</span>
@@ -1360,6 +1435,9 @@ export function QuantityView(props: Props) {
                 {CUSTOM_MATERIAL_UNITS.map((option) => (
                   <option key={option.value} value={option.value}>{option.label}</option>
                 ))}
+                {!CUSTOM_MATERIAL_UNITS.some((option) => option.value === customUnit) ? (
+                  <option value={customUnit}>{unitLabel(customUnit)}</option>
+                ) : null}
               </select>
             </label>
             <label className="is-sm">

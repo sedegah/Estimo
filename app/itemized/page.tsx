@@ -117,6 +117,15 @@ export default async function QuickEstimatePage({
     ]),
   );
 
+  const allMaterials = CATALOGUE_MATERIALS.map((material) => ({
+    id: material.id,
+    name: material.name,
+    unit: material.unit,
+    category: material.category,
+    spec: material.spec,
+    keywords: material.keywords,
+  }));
+
   // prices are fetched by the client after paint, so the estimate opens instantly
   const prices: Record<string, { price: number; brand: string | null; source: string | null; updatedAt: string | null }> = {};
 
@@ -152,6 +161,7 @@ export default async function QuickEstimatePage({
           assemblies={assemblies as unknown as AssemblyRow[]}
           assemblyItems={assemblyItems as unknown as AssemblyItemRow[]}
           catalogue={catalogue}
+          allMaterials={allMaterials}
           prices={prices}
           specialLoads={specialLoads}
           spaceRoutes={spaceRoutes as unknown as { template_id: string; space_no: number; db_key?: string; route_distance_from_db_m: number }[]}
