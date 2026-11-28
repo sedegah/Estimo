@@ -44,15 +44,23 @@ export interface SearchableCatalogueItem {
   keywords?: string[];
 }
 
+export interface SuggestionOptions {
+  limit?: number;
+  /** Marks items that already carry a live price, so they are offered first. */
+  hasPrice?: (item: SearchableCatalogueItem) => boolean;
+}
+
 /**
  * Searches the catalogue as the user types, matching every space-separated term against
- * the material name, category, spec, and keywords. Prefix/name matches rank first.
+ * the material name, category, spec, and keywords. Among matches, priced items come
+ * first, then prefix/name matches, then alphabetical order.
  */
 export function searchCatalogueSuggestions(
   materials: SearchableCatalogueItem[],
   query: string,
-  limit = 8,
+  options: SuggestionOptions = {},
 ): SearchableCatalogueItem[] {
+  const { limit = 8, hasPrice } = options;
   const terms = query
     .trim()
     .toLowerCase()
@@ -60,7 +68,7 @@ export function searchCatalogueSuggestions(
     .filter(Boolean);
   if (!terms.length) return [];
 
-  const scored: { item: SearchableCatalogueItem; score: number }[] = [];
+  const scored: { item: SearchableCatalogueItem; score: number; priced: number }[] = [];
   for (const item of materials) {
     const nameLower = item.name.toLowerCase();
     const haystack = [
@@ -76,10 +84,12 @@ export function searchCatalogueSuggestions(
     for (const term of terms) {
       if (nameLower.includes(term)) score += 2;
     }
-    scored.push({ item, score });
+    scored.push({ item, score, priced: hasPrice?.(item) ? 1 : 0 });
   }
 
-  scored.sort((a, b) => b.score - a.score || a.item.name.localeCompare(b.item.name));
+  scored.sort(
+    (a, b) => b.priced - a.priced || b.score - a.score || a.item.name.localeCompare(b.item.name),
+  );
   return scored.slice(0, limit).map((entry) => entry.item);
 }
 

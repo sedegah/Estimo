@@ -240,6 +240,18 @@ const tidyNames = (list: SpaceInput[]): SpaceInput[] => {
 };
 const money = (value: number | null) => (value === null || value === undefined ? "—" : formatGhs(value, 2));
 
+/** Marks the words the user typed, so the reason a suggestion matched is visible. */
+function highlightMatches(text: string, query: string) {
+  const terms = [...new Set(query.trim().toLowerCase().split(/\s+/).filter(Boolean))];
+  if (!terms.length) return text;
+  const escaped = terms.map((term) => term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  return text
+    .split(new RegExp(`(${escaped.join("|")})`, "gi"))
+    .map((part, index) =>
+      terms.includes(part.toLowerCase()) ? <mark key={index}>{part}</mark> : part,
+    );
+}
+
 /** A load whose lines are all unpriced is "pending", never GHS 0.00. */
 const loadCostLabel = (cost: { total: number; unpriced: number } | undefined) => {
   if (!cost) return "—";
@@ -279,11 +291,16 @@ export function QuantityView(props: Props) {
   const [customUnitCost, setCustomUnitCost] = useState("");
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [activeSuggestion, setActiveSuggestion] = useState(0);
+  const [livePrices, setLivePrices] = useState<Record<string, PriceEntry>>(props.prices);
 
   const suggestions = useMemo(
-    () => searchCatalogueSuggestions(props.allMaterials ?? [], customName),
-    [props.allMaterials, customName],
+    () =>
+      searchCatalogueSuggestions(props.allMaterials ?? [], customName, {
+        hasPrice: (item) => typeof livePrices[item.id]?.price === "number",
+      }),
+    [props.allMaterials, customName, livePrices],
   );
+  const suggestionOpen = showSuggestions && customName.trim().length > 0 && suggestions.length > 0;
 
   const pickSuggestion = (item: SearchableCatalogueItem) => {
     setCustomName(item.name);
@@ -412,7 +429,6 @@ export function QuantityView(props: Props) {
       }),
     );
   }, [spaces, templateId, projectType, props.spaceRoutes]);
-  const [livePrices, setLivePrices] = useState<Record<string, PriceEntry>>(props.prices);
 
   const pricesFetched = useRef(false);
 
@@ -1216,7 +1232,7 @@ export function QuantityView(props: Props) {
         ) : null}
       </section>
 
-      <section className="quantities-section">
+      <section className={suggestionOpen ? "quantities-section is-suggesting" : "quantities-section"}>
         <div className="quantities-section-head">
           <h2>Materials</h2>
         </div>
@@ -1359,8 +1375,11 @@ export function QuantityView(props: Props) {
               <input
                 type="text"
                 role="combobox"
-                aria-expanded={showSuggestions && suggestions.length > 0}
+                aria-expanded={suggestionOpen}
                 aria-autocomplete="list"
+                aria-activedescendant={
+                  suggestionOpen ? `quantities-suggest-${suggestions[activeSuggestion]?.id ?? ""}` : undefined
+                }
                 placeholder="Type to search (e.g. SWA cable, MCB, Voltage Regulator)…"
                 value={customName}
                 onFocus={() => setShowSuggestions(true)}
@@ -1389,13 +1408,15 @@ export function QuantityView(props: Props) {
                   }
                 }}
               />
-              {showSuggestions && customName.trim().length > 0 && suggestions.length > 0 ? (
+              {suggestionOpen ? (
                 <ul className="quantities-suggest-list" role="listbox">
                   {suggestions.map((item, idx) => {
                     const livePrice = livePrices[item.id]?.price;
+                    const priced = typeof livePrice === "number";
                     return (
                       <li
                         key={item.id}
+                        id={`quantities-suggest-${item.id}`}
                         role="option"
                         aria-selected={idx === activeSuggestion}
                         className={
@@ -1405,13 +1426,20 @@ export function QuantityView(props: Props) {
                           event.preventDefault();
                           pickSuggestion(item);
                         }}
+                        onMouseEnter={() => setActiveSuggestion(idx)}
                       >
-                        <div>
-                          <strong>{item.name}</strong>
-                          <small>{item.category} · {unitLabel(item.unit)}</small>
-                        </div>
-                        <span className="quantities-suggest-price">
-                          {typeof livePrice === "number" ? money(livePrice) : "Enter price"}
+                        <span className="quantities-suggest-main">
+                          <strong>{highlightMatches(item.name, customName)}</strong>
+                          <span className="quantities-suggest-meta">
+                            <span className="quantities-suggest-category">{item.category}</span>
+                            <span className="quantities-suggest-dot" aria-hidden="true">·</span>
+                            <span className="quantities-suggest-unit">{unitLabel(item.unit)}</span>
+                          </span>
+                        </span>
+                        <span
+                          className={`quantities-suggest-price ${priced ? "is-priced" : "is-unpriced"}`}
+                        >
+                          {priced ? money(livePrice) : "Enter price"}
                         </span>
                       </li>
                     );

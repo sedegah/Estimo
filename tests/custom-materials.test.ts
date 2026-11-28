@@ -52,6 +52,26 @@ test("searchCatalogueSuggestions matches multi-word queries and ranks name match
   assert.deepEqual(searchCatalogueSuggestions(items, "   "), []);
 });
 
+test("searchCatalogueSuggestions ranks priced matches first without adding non-matches", () => {
+  const items: SearchableCatalogueItem[] = [
+    { id: "unpriced", name: "SWA Cable 4mm", unit: "m", category: "Cables & Wires" },
+    { id: "priced", name: "SWA Cable 6mm", unit: "m", category: "Cables & Wires" },
+    { id: "other", name: "16A MCB", unit: "No.", category: "Circuit Protection" },
+  ];
+  const priced = new Set(["priced"]);
+  const hasPrice = (item: SearchableCatalogueItem) => priced.has(item.id);
+
+  assert.deepEqual(
+    searchCatalogueSuggestions(items, "swa cable", { hasPrice }).map((item) => item.id),
+    ["priced", "unpriced"],
+  );
+  // a priced item that does not match must not be pulled in ahead of a matching one
+  assert.deepEqual(
+    searchCatalogueSuggestions(items, "mcb", { hasPrice }).map((item) => item.id),
+    ["other"],
+  );
+});
+
 test("hydrateBasketPrices fills missing or updated prices from live catalogue and allowances", () => {
   const { items, changed } = hydrateBasketPrices(
     [
