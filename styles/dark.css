@@ -555,3 +555,316 @@ html[data-theme="dark"] :is(.page-shell, .quantities-page) :is(h1, h2, h3, h4, .
 html[data-theme="dark"] :is(.page-shell, .quantities-page) :is(.app-sub, .app-eyebrow) {
   color: #9aa7bd !important;
 }
+
+
+/* ── quick estimate and wizard steps ─────────────────────────────────────── */
+
+html[data-theme="dark"] .ne-step.is-active {
+  color: #f3f7ff;
+}
+
+html[data-theme="dark"] .room-copy strong {
+  color: #f3f7ff !important;
+}
+
+html[data-theme="dark"] .room-copy span {
+  color: #9aa7bd !important;
+}
+
+html[data-theme="dark"] .room-trigger {
+  color: #f3f7ff;
+}
+
+html[data-theme="dark"] .stepper {
+  background: #0c2344 !important;
+  border-color: #2b4a78 !important;
+  color: #e9effa !important;
+}
+
+html[data-theme="dark"] .stepper button {
+  color: #e9effa;
+}
+
+html[data-theme="dark"] .project-type label {
+  color: #c7d4e8 !important;
+}
+
+html[data-theme="dark"] .side-rows dt,
+html[data-theme="dark"] .side-label,
+html[data-theme="dark"] .side-note,
+html[data-theme="dark"] .side-fineprint {
+  color: #9aa7bd !important;
+}
+
+html[data-theme="dark"] .side-rows dd,
+html[data-theme="dark"] .side-total {
+  color: #f3f7ff !important;
+}
+
+html[data-theme="dark"] .side-divider {
+  background: #1f3a60 !important;
+}
+
+html[data-theme="dark"] .side-card .side-link,
+html[data-theme="dark"] .side-link {
+  color: #8ab4ff !important;
+}
+
+
+/* ── catalogue ───────────────────────────────────────────────────────────── */
+
+html[data-theme="dark"] :is(
+  .catalogue-eyebrow,
+  .catalogue-result,
+  .catalogue-chip-count,
+  .catalogue-intro p,
+  .catalogue-search label,
+  .catalogue-card-basis,
+  .catalogue-card-foot small
+) {
+  color: #9aa7bd !important;
+}
+
+html[data-theme="dark"] .catalogue-search-field input {
+  color: #e9effa !important;
+}
+
+html[data-theme="dark"] :is(.material-price-card, .material-price, .config-section, .spec-section) {
+  background: #102a52 !important;
+  border-color: #1f3a60 !important;
+}
+
+html[data-theme="dark"] :is(.material-price-meta, .material-price-note, .material-price-card small) {
+  color: #9aa7bd !important;
+}
+
+html[data-theme="dark"] .spec-chip {
+  background: #16345f !important;
+  border-color: #2b4a78 !important;
+  color: #dfe8f5 !important;
+}
+
+/* ── itemized bill ───────────────────────────────────────────────────────── */
+
+html[data-theme="dark"] .quantities-table tbody tr,
+html[data-theme="dark"] .quantities-table td {
+  background: transparent !important;
+  color: #dfe8f5 !important;
+}
+
+html[data-theme="dark"] .quantities-table td:is(.is-num, .is-muted) {
+  color: #c7d4e8 !important;
+}
+
+html[data-theme="dark"] .quantities-specs button {
+  background: #16345f !important;
+  border-color: #2b4a78 !important;
+  color: #dfe8f5 !important;
+}
+
+html[data-theme="dark"] .quantities-specs button.is-active {
+  background: var(--yellow) !important;
+  border-color: var(--yellow) !important;
+  color: #14213d !important;
+}
+
+/* ── basket ──────────────────────────────────────────────────────────────── */
+
+html[data-theme="dark"] .estimate-basket-page .eyebrow,
+html[data-theme="dark"] .estimate-basket-page .lead {
+  color: #9aa7bd !important;
+}
+
+html[data-theme="dark"] .estimate-basket-page :is(h1, h2, h3) {
+  color: #f3f7ff !important;
+}
+
+html[data-theme="dark"] .estimate-add-more {
+  background: #102a52 !important;
+  border-color: #1f3a60 !important;
+  color: #e9effa !important;
+}
+
+html[data-theme="dark"] .estimate-basket-page .section {
+  background: transparent;
+}
+
+/* ── quick estimate / estimate ───────────────────────────────────────────── */
+
+html[data-theme="dark"] .back-link,
+html[data-theme="dark"] .page-shell .link-button {
+  color: #8ab4ff !important;
+}
+
+html[data-theme="dark"] .page-sub {
+  color: #b9c8de !important;
+}
+
+/* ── saved cards ─────────────────────────────────────────────────────────── */
+
+html[data-theme="dark"] .project-tile-meta span {
+  color: #e9effa !important;
+}
+
+html[data-theme="dark"] .project-tile-code {
+  color: #9aa7bd !important;
+}
+
+/* ── wizard / guides ─────────────────────────────────────────────────────── */
+
+html[data-theme="dark"] .ne-step {
+  color: #a9b8d0;
+}
+
+html[data-theme="dark"] .ne-head p {
+  color: #b9c8de !important;
+}
+
+html[data-theme="dark"] :is(.guide-steps li, .guide-bullets li) {
+  color: #b9c8de !important;
+}
+
+/* ── Clerk cards ─────────────────────────────────────────────────────────── */
+
+html[data-theme="dark"] .cl-card {
+  background: #102a52 !important;
+  border-color: #1f3a60 !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="dark"] :is(
+  .cl-headerTitle,
+  .cl-headerSubtitle,
+  .cl-formFieldLabel,
+  .cl-footerActionText,
+  .cl-dividerText,
+  .cl-identityPreviewText,
+  .cl-formFieldInputShowPasswordButton
+) {
+  color: #e9effa !important;
+}
+
+html[data-theme="dark"] :is(.cl-formFieldInput, .cl-socialButtonsBlockButton, .cl-formButtonSecondary) {
+  background: #0c2344 !important;
+  border-color: #2b4a78 !important;
+  color: #e9effa !important;
+}
+
+html[data-theme="dark"] .cl-footerActionLink {
+  color: #8ab4ff !important;
+}
+
+
+/* ── generic cards, tables, remaining text ───────────────────────────────── */
+
+html[data-theme="dark"] .card {
+  background: #102a52 !important;
+  border-color: #1f3a60 !important;
+}
+
+html[data-theme="dark"] .table-wrap :is(th, td) {
+  border-color: #1f3a60 !important;
+}
+
+html[data-theme="dark"] .table-wrap th {
+  background: #16345f !important;
+  color: #c9d5e8 !important;
+}
+
+html[data-theme="dark"] .table-wrap td {
+  color: #dfe8f5 !important;
+}
+
+html[data-theme="dark"] .material-price {
+  color: #f3f7ff !important;
+}
+
+html[data-theme="dark"] .eyebrow {
+  color: #9aa7bd !important;
+}
+
+html[data-theme="dark"] .catalogue-card-price span {
+  color: #9aa7bd !important;
+}
+
+html[data-theme="dark"] .catalogue-intro p {
+  color: #b9c8de !important;
+}
+
+html[data-theme="dark"] .status-pill.is-estimated {
+  background: #173f27 !important;
+  color: #9be0b0 !important;
+}
+
+html[data-theme="dark"] .status-pill.is-draft {
+  background: #1f3a60 !important;
+  color: #c7d4e8 !important;
+}
+
+html[data-theme="dark"] :is(
+  .estimate-basket-summary,
+  .estimate-basket-list,
+  .basket-group,
+  .basket-group-head,
+  .estimate-basket-item,
+  .estimate-basket-hero,
+  .estimate-basket-totals,
+  .estimate-add-more
+) {
+  background: #102a52 !important;
+  border-color: #1f3a60 !important;
+  color: #e9effa;
+}
+
+html[data-theme="dark"] .estimate-basket-page :is(p, small, span, dt, dd, li) {
+  color: #b9c8de;
+}
+
+
+html[data-theme="dark"] .quantities-section {
+  background: #102a52 !important;
+  border-color: #1f3a60 !important;
+}
+
+html[data-theme="dark"] .catalogue-head-copy p {
+  color: #b9c8de !important;
+}
+
+html[data-theme="dark"] .product-meta span {
+  background: #16345f !important;
+  color: #dfe8f5 !important;
+}
+
+html[data-theme="dark"] :is(.estimate-basket-item, .basket-group) :is(strong, b),
+html[data-theme="dark"] .estimate-line-total {
+  color: #f3f7ff !important;
+}
+
+html[data-theme="dark"] :is(.saved-toolbar, .saved-find) {
+  background: #102a52 !important;
+  border-color: #1f3a60 !important;
+}
+
+html[data-theme="dark"] :is(.saved-lookup-label, .saved-lookup-hint) {
+  background: transparent !important;
+  color: #9aa7bd !important;
+}
+
+
+html[data-theme="dark"] .quantities-page {
+  background: #0a1a33 !important;
+}
+
+html[data-theme="dark"] .quantities-summary > div {
+  background: #16345f !important;
+  border-color: #1f3a60 !important;
+}
+
+
+html[data-theme="dark"] .estimate-basket-page :is(strong, b) {
+  color: #f3f7ff !important;
+}
+
+html[data-theme="dark"] .quantities-summary :is(span, small) {
+  color: #9aa7bd !important;
+}

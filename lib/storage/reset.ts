@@ -4,18 +4,15 @@
  * Estimates belong to the account that created them, but signing out must not destroy
  * work that has not reached the server yet: the stored estimates are the browser's copy
  * and are kept, then adopted by the next sign-in and uploaded. Only the choices that are
- * specific to a session (the in-progress draft, guest estimate and preferences) are
- * cleared when the account changes or a session ends.
+ * specific to a session (the in-progress draft and guest estimate) are cleared when the
+ * account changes or a session ends. Display preferences, including the dark theme,
+ * belong to the device and survive sign-out.
  */
 
-const SESSION_KEYS = [
-  "estimo_guest_estimate_v1",
-  "estimo_draft_v1",
-  "estimo_preferences_v1",
-];
+const SESSION_KEYS = ["estimo_guest_estimate_v1", "estimo_draft_v1"];
 
 /** Saved estimates are kept per account; nothing here deletes them except clearLocalData. */
-const DATA_KEYS = [...SESSION_KEYS];
+const DATA_KEYS = [...SESSION_KEYS, "estimo_preferences_v1"];
 
 const OWNER_KEY = "estimo_owner_v1";
 
