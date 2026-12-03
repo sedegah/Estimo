@@ -489,6 +489,8 @@ export default function ProjectPage() {
             spaces: takeOff.spaces,
             overrides: takeOff.overrides ?? [],
             specialLoadInstances: takeOff.specialLoadInstances ?? [],
+            customMaterials: parseCustomMaterials(takeOff.customMaterials),
+            excludedMaterials: takeOff.excludedMaterials ?? [],
           }),
         );
       } catch {}

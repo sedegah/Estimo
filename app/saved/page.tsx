@@ -37,6 +37,7 @@ import { pushDelete } from "@/lib/api/estimates";
 import { FITTINGS } from "@/lib/estimate-model";
 import type { PriceEntry } from "@/lib/quantity-engine/catalogue";
 import type { PointOverride, SpaceInput, SpecLevel } from "@/lib/quantity-engine/types";
+import { parseCustomMaterials } from "@/lib/custom-materials";
 import type { SavedEstimate } from "@/lib/types";
 
 const qualityLabel = (value: string | undefined) =>
@@ -134,6 +135,8 @@ export default function SavedEstimatesPage() {
           specialLoadInstances: hasExplicitLoads
             ? quantities?.specialLoadInstances
             : defaults.instances,
+          customMaterials: parseCustomMaterials(quantities?.customMaterials),
+          excludedMaterials: quantities?.excludedMaterials ?? [],
         }),
       );
     } catch {}
