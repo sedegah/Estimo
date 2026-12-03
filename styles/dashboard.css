@@ -18,57 +18,62 @@
 
 .dash-hero {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
-  gap: 24px;
+  gap: 20px 28px;
   flex-wrap: wrap;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #e4e8f0;
 }
 
 .dash-hero-value {
   display: grid;
-  gap: 2px;
-  padding-bottom: 4px;
-  text-align: right;
+  gap: 4px;
+  min-width: 210px;
+  padding: 13px 18px;
+  background: #ffffff;
+  border: 1px solid #e4e8f0;
+  border-left: 4px solid var(--yellow);
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(16, 32, 64, .05);
+  text-align: left;
 }
 
 .dash-hero-value span {
   color: #6b7684;
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: .12em;
+  letter-spacing: .1em;
   text-transform: uppercase;
 }
 
 .dash-hero-value strong {
   color: var(--navy);
-  font-size: 27px;
-  letter-spacing: -.03em;
+  font-size: 25px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.025em;
   line-height: 1.1;
 }
 
 .dash-hero h1 {
-  margin: 6px 0 8px;
+  margin: 4px 0 6px;
   color: var(--navy);
-  font-size: clamp(28px, 3.4vw, 40px);
-  line-height: 1.04;
-  letter-spacing: -.035em;
+  font-size: clamp(26px, 3vw, 34px);
+  line-height: 1.08;
+  letter-spacing: -.03em;
 }
 
 .dash-sub {
   margin: 0;
-  max-width: 620px;
+  max-width: 580px;
   color: #4a566e;
-  font-size: 15px;
+  font-size: 14.5px;
   line-height: 1.5;
 }
 
 .dash-bar {
-  display: block;
-  width: 64px;
-  height: 5px;
-  margin-top: 14px;
-  border-radius: 3px;
-  background: var(--yellow);
+  display: none;
 }
 
 .dash-card {
@@ -604,6 +609,7 @@
 
 @media (max-width: 620px) {
   .dash-hero-value {
+    width: 100%;
     text-align: left;
   }
 
