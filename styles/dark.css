@@ -1,0 +1,328 @@
+/* Dark appearance. Applied only when <html data-theme="dark">, set from Settings. */
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --surface: #0a1120;
+  --charcoal: #e6edf7;
+  --line: #27344a;
+  --muted: #9aa7bd;
+  --yellow-soft: #3a3011;
+  background: #0a1120;
+}
+
+html[data-theme="dark"] body {
+  background: #0a1120;
+  color: #e6edf7;
+}
+
+html[data-theme="dark"] .shell,
+html[data-theme="dark"] .app-shell,
+html[data-theme="dark"] .page-shell {
+  background: #0a1120;
+}
+
+/* ── app chrome ──────────────────────────────────────────────────────────── */
+
+html[data-theme="dark"] .app-topbar {
+  background: #0d1728;
+  border-bottom-color: #1f2c42;
+}
+
+html[data-theme="dark"] .app-search-trigger,
+html[data-theme="dark"] .app-bell,
+html[data-theme="dark"] .app-user {
+  background: #111b2c;
+  border-color: #2a3852;
+  color: #c8d4e6;
+}
+
+html[data-theme="dark"] .app-search-trigger:hover,
+html[data-theme="dark"] .app-bell:hover {
+  background: #17233a;
+  color: #fff;
+  border-color: #3a4c6b;
+}
+
+html[data-theme="dark"] .app-search-trigger kbd {
+  background: #0b1424;
+  border-color: #2a3852;
+  color: #8fa0ba;
+}
+
+html[data-theme="dark"] .app-content {
+  color: #dfe8f5;
+}
+
+/* ── text ────────────────────────────────────────────────────────────────── */
+
+html[data-theme="dark"] :is(.app-content, .shell) :is(h1, h2, h3, h4) {
+  color: #f2f6fc;
+}
+
+html[data-theme="dark"] :is(
+  .dash-card,
+  .ne-card,
+  .set-card,
+  .guide-body,
+  .guide-card,
+  .help-guide,
+  .help-faq,
+  .panel,
+  .table-card,
+  .project-tile,
+  .resume-card,
+  .catalogue-card,
+  .side-card,
+  .room-panel,
+  .quantities-summary,
+  .quantities-total
+) :is(strong, b) {
+  color: #eef4fc;
+}
+
+html[data-theme="dark"] :is(
+  .dash-sub,
+  .dash-muted,
+  .dash-section-head p,
+  .dash-stat small,
+  .ne-sub,
+  .ne-section-head p,
+  .ne-empty,
+  .set-note,
+  .set-hint,
+  .help-head p,
+  .help-guide p,
+  .help-empty,
+  .guide-head > p,
+  .guide-section p,
+  .guide-card ol,
+  .guide-card ul,
+  .help-video-body p,
+  .set-toggle small,
+  .catalogue-card-category,
+  .project-tile-type
+) {
+  color: #9aa7bd;
+}
+
+html[data-theme="dark"] .dash-eyebrow,
+html[data-theme="dark"] .ne-eyebrow,
+html[data-theme="dark"] .set-eyebrow,
+html[data-theme="dark"] .guide-eyebrow,
+html[data-theme="dark"] .help-eyebrow {
+  color: #8fa0ba;
+}
+
+/* ── cards and panels ────────────────────────────────────────────────────── */
+
+html[data-theme="dark"] :is(
+  .dash-card,
+  .ne-card,
+  .set-card,
+  .guide-body,
+  .guide-card,
+  .help-guide,
+  .help-faq,
+  .help-search,
+  .help-video,
+  .panel,
+  .table-card,
+  .project-tile,
+  .resume-card,
+  .catalogue-card,
+  .side-card,
+  .room-panel,
+  .quantities-summary,
+  .quantities-total
+) {
+  background: #111b2c !important;
+  border-color: #26324a !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="dark"] .help-guide:hover {
+  border-color: #5a4a14 !important;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, .35) !important;
+}
+
+html[data-theme="dark"] .help-guide-icon.is-blue { background: #15243c; color: #8ab4ff; }
+html[data-theme="dark"] .help-guide-icon.is-gold { background: #2c2510; color: #f0c14b; }
+html[data-theme="dark"] .help-guide-icon.is-green { background: #13291d; color: #7fd3a0; }
+html[data-theme="dark"] .help-guide-icon.is-violet { background: #251c3b; color: #bda7ff; }
+html[data-theme="dark"] .help-guide-icon.is-mint { background: #102a23; color: #7fd6bd; }
+
+/* ── forms ───────────────────────────────────────────────────────────────── */
+
+html[data-theme="dark"] :is(
+  input:not([type="checkbox"]):not([type="radio"]):not(.currency-select),
+  select:not(.currency-select),
+  textarea
+) {
+  background: #0e1726 !important;
+  border-color: #2b3a55 !important;
+  color: #e6edf7 !important;
+}
+
+html[data-theme="dark"] option {
+  background: #0e1726;
+  color: #e6edf7;
+}
+
+html[data-theme="dark"] :is(.ne-field, .set-field, .dash-field) > span,
+html[data-theme="dark"] .set-field > span {
+  color: #c7d4e8;
+}
+
+html[data-theme="dark"] .set-segment {
+  background: #0e1726;
+  border-color: #2b3a55;
+}
+
+html[data-theme="dark"] .set-segment button {
+  background: #0e1726;
+  color: #9aa7bd;
+}
+
+html[data-theme="dark"] .set-segment button + button {
+  border-left-color: #2b3a55;
+}
+
+html[data-theme="dark"] .set-segment button.is-on {
+  background: var(--yellow);
+  color: #14213d;
+}
+
+html[data-theme="dark"] .set-toggle {
+  border-top-color: #1f2c42;
+}
+
+html[data-theme="dark"] .set-toggle input {
+  background: #2b3a55;
+}
+
+html[data-theme="dark"] .set-toggle input::after {
+  background: #e6edf7;
+}
+
+html[data-theme="dark"] .set-logo {
+  background: #0e1726;
+  border-color: #2b3a55;
+}
+
+html[data-theme="dark"] .set-logo img {
+  background: #0e1726;
+}
+
+/* ── tables ──────────────────────────────────────────────────────────────── */
+
+html[data-theme="dark"] :is(.dash-table, .ne-table, .data-table, .quantities-table) th {
+  background: #182338 !important;
+  color: #c9d5e8 !important;
+}
+
+html[data-theme="dark"] :is(.dash-table, .ne-table, .data-table, .quantities-table) td {
+  border-color: #243149 !important;
+  color: #dfe8f5 !important;
+}
+
+html[data-theme="dark"] :is(.dash-table, .ne-table) tbody tr:hover {
+  background: #162032 !important;
+}
+
+html[data-theme="dark"] .ne-table tfoot td {
+  background: #231f10 !important;
+  border-top-color: #4a3c14 !important;
+  color: #f0d9a0 !important;
+}
+
+html[data-theme="dark"] .ne-stepper button {
+  background: #0e1726;
+  border-color: #2b3a55;
+  color: #e6edf7;
+}
+
+html[data-theme="dark"] .ne-icon-btn {
+  background: #2a1618;
+  border-color: #4a2a2e;
+  color: #ff9a9a;
+}
+
+/* ── accent panels ───────────────────────────────────────────────────────── */
+
+html[data-theme="dark"] .ne-total {
+  background: #231f10 !important;
+  border-color: #4a3c14 !important;
+  border-left-color: #e6a800 !important;
+}
+
+html[data-theme="dark"] .ne-total b {
+  color: #f5d98a !important;
+}
+
+html[data-theme="dark"] .ne-info,
+html[data-theme="dark"] :is(.guide-cta, .help-support, .guide-contact) {
+  background: #231f10 !important;
+  border-color: #4a3c14 !important;
+}
+
+html[data-theme="dark"] :is(.ne-info h3, .guide-cta strong, .help-support h3, .guide-contact h3) {
+  color: #f0d9a0;
+}
+
+html[data-theme="dark"] :is(.ne-info p, .guide-cta p, .help-support p, .guide-contact p) {
+  color: #b9a97a;
+}
+
+html[data-theme="dark"] .ne-load {
+  background: #111b2c;
+  border-color: #26324a;
+}
+
+html[data-theme="dark"] .ne-load:has(input:checked) {
+  background: #231f10;
+  border-color: #5a4a14;
+}
+
+html[data-theme="dark"] .set-about {
+  background: #10203a !important;
+  border-color: #1f3a5c !important;
+}
+
+html[data-theme="dark"] .set-about h3 {
+  color: #cfe2ff;
+}
+
+html[data-theme="dark"] .set-about p {
+  color: #9db8da;
+}
+
+html[data-theme="dark"] .help-search button,
+html[data-theme="dark"] .help-support-btn,
+html[data-theme="dark"] .guide-contact-btn {
+  color: #fff;
+}
+
+/* ── buttons ─────────────────────────────────────────────────────────────── */
+
+html[data-theme="dark"] :is(.ne-btn-quiet, .set-btn-quiet, .btn-outline, .btn-secondary) {
+  background: #111b2c;
+  border-color: #2b3a55;
+  color: #dfe8f5;
+}
+
+html[data-theme="dark"] :is(.ne-btn-quiet, .set-btn-quiet, .btn-outline, .btn-secondary):hover {
+  background: #17233a;
+  border-color: #3a4c6b;
+}
+
+html[data-theme="dark"] :is(.btn-amber, .btn-primary, .dash-btn, .ne-btn-gold, .set-btn-gold) {
+  color: #14213d;
+}
+
+html[data-theme="dark"] .app-content .link-button,
+html[data-theme="dark"] .dash-link,
+html[data-theme="dark"] .guide-card a,
+html[data-theme="dark"] .help-link,
+html[data-theme="dark"] .guide-back {
+  color: #7fb0ff;
+}

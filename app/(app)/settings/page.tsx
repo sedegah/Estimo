@@ -6,6 +6,7 @@ import { useCurrency } from "@/components/currency/currency-provider";
 import { SignOutButton } from "@/components/auth/sign-out-button";
 import { clerkEnabled } from "@/lib/env";
 import type { CurrencyCode } from "@/lib/currency";
+import { chooseAppearance } from "@/lib/theme";
 import {
   DEFAULT_PREFERENCES,
   readPreferences,
@@ -55,7 +56,15 @@ export default function SettingsPage() {
   const reset = () => {
     setPrefs(DEFAULT_PREFERENCES);
     setDraftCurrency("GHS");
+    chooseAppearance("light");
     setSaved(false);
+  };
+
+  const pickAppearance = (appearance: Preferences["appearance"]) => {
+    const next = { ...prefs, appearance };
+    setPrefs(next);
+    savePreferences(next);
+    chooseAppearance(appearance);
   };
 
   const uploadLogo = (file: File | undefined) => {
@@ -221,18 +230,26 @@ export default function SettingsPage() {
                   <button
                     type="button"
                     className={prefs.appearance === "light" ? "is-on" : ""}
-                    onClick={() => update("appearance", "light")}
+                    onClick={() => pickAppearance("light")}
                   >
                     ☀ Light
                   </button>
-                  <button type="button" disabled title="Dark theme is not shipped yet">
+                  <button
+                    type="button"
+                    className={prefs.appearance === "dark" ? "is-on" : ""}
+                    onClick={() => pickAppearance("dark")}
+                  >
                     ☾ Dark
                   </button>
-                  <button type="button" disabled title="System theme is not shipped yet">
+                  <button
+                    type="button"
+                    className={prefs.appearance === "system" ? "is-on" : ""}
+                    onClick={() => pickAppearance("system")}
+                  >
                     ▭ System
                   </button>
                 </div>
-                <small className="set-hint">Light is the only theme shipped so far.</small>
+                <small className="set-hint">System follows your device setting.</small>
               </div>
               <label className="set-field">
                 <span>Date Format</span>

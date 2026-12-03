@@ -11,6 +11,7 @@ import "../styles/dashboard.css";
 import "../styles/new-estimate.css";
 import "../styles/settings.css";
 import "../styles/help.css";
+import "../styles/dark.css";
 import "../styles/brand.css";
 import "../styles/footer.css";
 import "../styles/legal.css";
@@ -22,6 +23,7 @@ import { SiteFooter } from "@/components/layout/site-footer";
 import { CookieNotice } from "@/components/layout/cookie-notice";
 import { ClerkBoundary } from "@/components/layout/clerk-boundary";
 import { CurrencyProvider } from "@/components/currency/currency-provider";
+import { ThemeWatcher } from "@/components/theme/theme-watcher";
 
 export const metadata: Metadata = {
   title: "ESTIMO - Estimate Smarter. Build Better.",
