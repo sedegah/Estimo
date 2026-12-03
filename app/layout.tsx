@@ -50,6 +50,13 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   return (
     <html lang="en">
       <body>
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              '(function(){try{var p=JSON.parse(localStorage.getItem("estimo_preferences_v1")||"{}");var a=p.appearance||"light";var d=a==="dark"||(a==="system"&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=d?"dark":"light";document.documentElement.style.colorScheme=d?"dark":"light";}catch(e){}})();',
+          }}
+        />
+        <ThemeWatcher />
         <link
           rel="preload"
           href="/fonts/bricolage-grotesque-latin.woff2"
