@@ -1,26 +1,53 @@
 "use client";
-import { useCurrency } from "@/components/currency/currency-provider";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { PlanThumb } from "@/components/estimates/plan-thumb";
-import { MaterialThumb } from "@/components/estimates/material-thumb";
-import { computeEstimate, defaultCounts, estimateLines, projectType, totalSpaces } from "@/lib/estimate-model";
+import { useEffect, useMemo, useState } from "react";
+import { DashboardHero } from "@/components/dashboard/dashboard-hero";
+import { AppIcon, type AppIconName } from "@/components/ui/app-icon";
+import { CATALOGUE_MATERIALS } from "@/lib/data/catalogue";
+import { computeEstimate, projectType, totalSpaces } from "@/lib/estimate-model";
 import { estimateType, isEstimated, statusLabel } from "@/lib/estimates-view";
-import { formatDate, formatGhs, formatGhsOrNull } from "@/lib/format";
 import { fetchLivePrices, priceSavedEstimate } from "@/lib/estimate-live";
+import { formatDateTime, formatGhs, formatGhsOrNull } from "@/lib/format";
+import type { PriceEntry } from "@/lib/quantity-engine/catalogue";
 import { DRAFT_EVENT, readDraft, type EstimateDraft } from "@/lib/storage/draft";
 import { SAVED_EVENT, listSavedEstimates } from "@/lib/storage/saved-estimates";
-import type { PriceEntry } from "@/lib/quantity-engine/catalogue";
 import type { SavedEstimate } from "@/lib/types";
 
+type TemplateTile = { code: string; label: string; note: string; icon: AppIconName };
+
+const TEMPLATES: TemplateTile[] = [
+  { code: "HOME-1R", label: "Single Room", note: "Room / Studio", icon: "home" },
+  { code: "HOME-1B", label: "1-Bedroom", note: "Small Home", icon: "bed" },
+  { code: "HOME-2B", label: "2-Bedroom", note: "Family Home", icon: "bed" },
+  { code: "HOME-3B", label: "3-Bedroom", note: "Larger Home", icon: "home" },
+  { code: "HOME-4B", label: "Villa", note: "Premium Home", icon: "villa" },
+  { code: "SHOP-KIOSK", label: "Shop / Kiosk", note: "Retail Space", icon: "kiosk" },
+  { code: "COMM-OFF-S", label: "Office", note: "Office Space", icon: "office" },
+  { code: "IND-WORK", label: "Workshop", note: "Small Factory", icon: "factory" },
+];
+
+const MAX_ROWS = 5;
+
+function activityMonths(projects: SavedEstimate[]): { label: string; count: number }[] {
+  const now = new Date();
+  return Array.from({ length: 6 }, (_, index) => {
+    const month = new Date(now.getFullYear(), now.getMonth() - (5 - index), 1);
+    const count = projects.filter((project) => {
+      const saved = new Date(project.createdAt);
+      return saved.getFullYear() === month.getFullYear() && saved.getMonth() === month.getMonth();
+    }).length;
+    return { label: month.toLocaleString("en-GH", { month: "short" }), count };
+  });
+}
+
 export default function DashboardPage() {
-  // subscribe to the display currency so a change re-renders this view's prices
-  useCurrency();
+  // subscribing to the currency repaints every price when the header picker changes
   const [projects, setProjects] = useState<SavedEstimate[]>([]);
   const [draft, setDraft] = useState<EstimateDraft | null>(null);
   const [prices, setPrices] = useState<Record<string, PriceEntry> | null>(null);
   const [liveTotals, setLiveTotals] = useState<Record<string, number>>({});
+  const [months, setMonths] = useState<{ label: string; count: number }[]>([]);
 
   useEffect(() => {
     const syncProjects = () => setProjects(listSavedEstimates());
@@ -42,10 +69,6 @@ export default function DashboardPage() {
     };
   }, []);
 
-  /**
-   * Cards are prices, so they are priced the way the project page prices them: at today's
-   * catalogue, not whatever was live the day the estimate was saved.
-   */
   useEffect(() => {
     let cancelled = false;
     fetchLivePrices().then((next) => {
@@ -66,126 +89,244 @@ export default function DashboardPage() {
     setLiveTotals(next);
   }, [projects, prices]);
 
+  // drawn after mount so "last six months" is based on the browser's clock, not the server's
+  useEffect(() => {
+    setMonths(activityMonths(projects));
+  }, [projects]);
+
   const totalFor = (project: SavedEstimate) => liveTotals[project.id] ?? project.totalGhs;
 
+  const summary = useMemo(() => {
+    const totals = projects
+      .map((project) => liveTotals[project.id] ?? project.totalGhs)
+      .filter((total): total is number => typeof total === "number" && Number.isFinite(total));
+    const saved = projects.filter(isEstimated).length;
+    const average = totals.length ? totals.reduce((sum, total) => sum + total, 0) / totals.length : null;
+    const value = totals.length ? totals.reduce((sum, total) => sum + total, 0) : null;
+    return { count: projects.length, saved, average, value, catalogue: CATALOGUE_MATERIALS.length };
+  }, [projects, liveTotals]);
+
+  const recent = projects.slice(0, MAX_ROWS);
   const draftTotal = draft ? computeEstimate(draft.template, draft.counts, draft.quality) : 0;
-  const draftLines = draft ? estimateLines(draftTotal, draft.template, draft.counts) : [];
-  const recent = projects.slice(0, 3);
+  const chartMax = Math.max(1, ...months.map((month) => month.count));
+
+  const stats: { label: string; value: string; icon: AppIconName; gold?: boolean }[] = [
+    { label: "Total Estimates", value: String(summary.count), icon: "coins", gold: true },
+    { label: "Saved Projects", value: String(summary.saved), icon: "folder" },
+    { label: "Catalogue Items", value: summary.catalogue.toLocaleString("en-GH"), icon: "cart" },
+    { label: "Avg. Project Cost", value: formatGhsOrNull(summary.average) ?? "—", icon: "trend" },
+  ];
 
   return (
-    <>
-      <header className="app-head">
-        <div>
-          <p className="app-eyebrow">Welcome back</p>
-          <h1 className="app-title">Your projects</h1>
-          <p className="app-sub">
-            {projects.length
-              ? `${projects.length} saved estimate${projects.length === 1 ? "" : "s"} in this browser.`
-              : "Start an estimate and it will show up here."}
-          </p>
-        </div>
-        <Link className="btn-amber" href="/quick-estimate?template=HOME-2B&fresh=1">New estimate</Link>
-      </header>
+    <div className="dash">
+      <DashboardHero />
 
-      {recent.length ? (
-        <div className="app-grid">
-          {recent.map((project) => (
-            <Link className="project-tile" href={`/projects/${project.id}`} key={project.id}>
-              {project.kind === "materials" ? <MaterialThumb /> : <PlanThumb variant={project.name.length} />}
-              <span className="project-tile-body">
-                <strong>{project.name}</strong>
-                <span className="project-tile-type">{estimateType(project)}</span>
-                <span className="project-tile-meta">
-                  <span className={isEstimated(project) ? "status-pill is-estimated" : "status-pill is-draft"}>
-                    {statusLabel(project)}
-                  </span>
-                  <span>{formatGhsOrNull(totalFor(project)) ?? "Pending"}</span>
-                </span>
-              </span>
-            </Link>
-          ))}
-        </div>
-      ) : (
-        <p className="app-empty">No saved estimates yet. Start an estimate and save it to see it here.</p>
-      )}
+      <section className="dash-stats" aria-label="Workspace summary">
+        {stats.map((stat) => (
+          <article className="dash-card dash-stat" key={stat.label}>
+            <span className={stat.gold ? "dash-stat-icon is-gold" : "dash-stat-icon"}>
+              <AppIcon name={stat.icon} size={22} />
+            </span>
+            <div>
+              <small>{stat.label}</small>
+              <b>{stat.value}</b>
+            </div>
+          </article>
+        ))}
+      </section>
 
-      <div className="app-cols">
-        <section className="panel">
-          <h2 className="panel-title">Current estimate</h2>
-          {draft ? (
-            <>
-              <div className="table-card" style={{ border: 0 }}>
-                <table className="data-table">
+      {draft ? (
+        <section className="dash-card dash-resume">
+          <span className="dash-resume-icon">
+            <AppIcon name="list" size={22} />
+          </span>
+          <div className="dash-resume-body">
+            <span className="dash-eyebrow">Continue where you left off</span>
+            <strong>{projectType(draft.template).label} estimate</strong>
+            <span className="dash-muted">
+              {totalSpaces(draft.counts)} spaces · updated {formatDateTime(draft.updatedAt)}
+            </span>
+          </div>
+          <span className="dash-resume-total">{formatGhs(draftTotal, 0)}</span>
+          <Link className="dash-btn" href={`/quick-estimate?template=${draft.template}`}>
+            Continue
+          </Link>
+        </section>
+      ) : null}
+
+      <div className="dash-grid">
+        <div className="dash-left">
+          <section className="dash-card dash-section">
+            <div className="dash-section-head">
+              <div>
+                <h2>Start a New Estimate</h2>
+                <p>Pick the closest starting point; every number can be changed after.</p>
+              </div>
+              <Link className="dash-link" href="/quick-estimate?template=HOME-2B&fresh=1">
+                Open estimator <AppIcon name="arrow" size={14} />
+              </Link>
+            </div>
+            <div className="dash-templates">
+              {TEMPLATES.map((template) => (
+                <Link
+                  className="dash-template"
+                  href={`/quick-estimate?template=${template.code}&fresh=1`}
+                  key={template.code}
+                >
+                  <AppIcon name={template.icon} size={26} />
+                  <b>{template.label}</b>
+                  <small>{template.note}</small>
+                </Link>
+              ))}
+            </div>
+          </section>
+
+          <section className="dash-card dash-section">
+            <div className="dash-section-head">
+              <div>
+                <h2>Recent Projects</h2>
+                <p>Your latest saved estimates, priced at today&apos;s catalogue.</p>
+              </div>
+              <Link className="dash-link" href="/projects">
+                View All Projects <AppIcon name="arrow" size={14} />
+              </Link>
+            </div>
+
+            {recent.length ? (
+              <div className="dash-table-wrap">
+                <table className="dash-table">
                   <thead>
                     <tr>
-                      <th>Item</th>
-                      <th>Qty</th>
-                      <th className="align-right">Price</th>
+                      <th scope="col">#</th>
+                      <th scope="col">Project Name</th>
+                      <th scope="col">Template</th>
+                      <th scope="col">Last Updated</th>
+                      <th scope="col">Estimated Cost</th>
+                      <th scope="col">Status</th>
+                      <th scope="col">Actions</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {draftLines.map((line) => (
-                      <tr key={line.label}>
-                        <td>{line.label}</td>
-                        <td className="muted-cell">{line.quantity}</td>
-                        <td className="align-right">{formatGhs(line.amount, 0)}</td>
+                    {recent.map((project, index) => (
+                      <tr key={project.id}>
+                        <td className="dash-row-number">{index + 1}</td>
+                        <td>
+                          <Link className="dash-project-name" href={`/projects/${project.id}`}>
+                            <AppIcon name={project.kind === "materials" ? "cart" : "home"} size={17} />
+                            <span>{project.name}</span>
+                          </Link>
+                        </td>
+                        <td>{estimateType(project)}</td>
+                        <td>{formatDateTime(project.updatedAt ?? project.createdAt)}</td>
+                        <td className="dash-row-cost">{formatGhsOrNull(totalFor(project)) ?? "Pending"}</td>
+                        <td>
+                          <span className={isEstimated(project) ? "dash-pill is-estimated" : "dash-pill is-draft"}>
+                            {statusLabel(project)}
+                          </span>
+                        </td>
+                        <td>
+                          <Link className="dash-row-open" href={`/projects/${project.id}`}>
+                            Open
+                          </Link>
+                        </td>
                       </tr>
                     ))}
-                    <tr className="total-row">
-                      <td>First estimate</td>
-                      <td />
-                      <td className="align-right">{formatGhs(draftTotal, 0)}</td>
-                    </tr>
                   </tbody>
                 </table>
               </div>
-              <p className="settings-note">
-                {projectType(draft.template).label} · {totalSpaces(draft.counts)} spaces · updated{" "}
-                {formatDate(draft.updatedAt)} ·{" "}
-                <Link className="link-button" href={`/quick-estimate?template=${draft.template}`}>
-                  Continue
-                </Link>
-              </p>
-            </>
-          ) : projects.length ? (
-            <div className="dash-latest">
-              <div className="dash-latest-body">
-                <span className="resume-eyebrow">Latest saved</span>
-                <strong>{projects[0].name}</strong>
-                <span className="dash-latest-meta">
-                  {estimateType(projects[0])} · saved{" "}
-                  {formatDate(projects[0].updatedAt ?? projects[0].createdAt)}
-                </span>
-                <span className="dash-latest-total">
-                  {formatGhsOrNull(totalFor(projects[0])) ?? "Price pending"}
-                </span>
-              </div>
-              <div className="dash-latest-actions">
-                <Link className="btn-amber" href={`/projects/${projects[0].id}`}>
-                  Open estimate
-                </Link>
-                <Link className="link-button" href="/quick-estimate?template=HOME-2B&fresh=1">
-                  Start a new one
+            ) : (
+              <div className="dash-empty">
+                <AppIcon name="folder" size={26} />
+                <strong>No saved estimates yet</strong>
+                <p>Start with a template above; it will appear here once you save it.</p>
+                <Link className="dash-btn" href="/quick-estimate?template=HOME-2B&fresh=1">
+                  Start an estimate
                 </Link>
               </div>
-            </div>
-          ) : (
-            <p className="settings-note">
-              No estimate in progress. <Link className="link-button" href="/quick-estimate?template=HOME-2B&fresh=1">Start one</Link>
-            </p>
-          )}
-        </section>
+            )}
+          </section>
+        </div>
 
-        <aside className="panel">
-          <span className="panel-eyebrow">Plan key</span>
-          <div className="plan-key">
-            <div className="plan-key-row"><span className="plan-symbol plan-symbol-light" aria-hidden="true" />Light point</div>
-            <div className="plan-key-row"><span className="plan-symbol plan-symbol-socket" aria-hidden="true" />Socket</div>
-            <div className="plan-key-row"><span className="plan-symbol plan-symbol-db" aria-hidden="true">DB</span>Distribution board</div>
-            <div className="plan-key-row"><span className="plan-symbol plan-symbol-run" aria-hidden="true" />Circuit run</div>
-          </div>
+        <aside className="dash-right">
+          <section className="dash-card dash-panel">
+            <h3>
+              <AppIcon name="chart" size={19} /> Project Summary
+            </h3>
+            <p>A quick overview of your estimating activity.</p>
+            <div className="dash-summary-row">
+              <span>
+                <AppIcon name="doc" size={17} /> Total Estimates
+              </span>
+              <b>{summary.count}</b>
+            </div>
+            <div className="dash-summary-row">
+              <span>
+                <AppIcon name="folder" size={17} /> Saved Projects
+              </span>
+              <b>{summary.saved}</b>
+            </div>
+            <div className="dash-summary-row">
+              <span>
+                <AppIcon name="cart" size={17} /> Catalogue Items
+              </span>
+              <b>{summary.catalogue.toLocaleString("en-GH")}</b>
+            </div>
+            <div className="dash-summary-row">
+              <span>
+                <AppIcon name="trend" size={17} /> Avg. Project Cost
+              </span>
+              <b>{formatGhsOrNull(summary.average) ?? "—"}</b>
+            </div>
+          </section>
+
+          <section className="dash-card dash-panel">
+            <h3>
+              <AppIcon name="chart" size={19} /> Estimate Activity
+            </h3>
+            <p>Estimates created over the last 6 months.</p>
+            {summary.count ? (
+              <>
+                <div className="dash-chart" role="img" aria-label="Estimates created per month, last six months">
+                  <div className="dash-chart-axis" aria-hidden="true">
+                    <span>{chartMax}</span>
+                    <span>{Math.round(chartMax / 2)}</span>
+                    <span>0</span>
+                  </div>
+                  <div className="dash-bars">
+                    {months.map((month, index) => (
+                      <span
+                        className="dash-bar-column"
+                        key={`${month.label}-${index}`}
+                        title={`${month.label}: ${month.count} estimate${month.count === 1 ? "" : "s"}`}
+                      >
+                        <i
+                          className={index === months.length - 1 ? "is-current" : ""}
+                          style={{ height: `${Math.max(4, (month.count / chartMax) * 100)}%` }}
+                        />
+                      </span>
+                    ))}
+                  </div>
+                </div>
+                <div className="dash-chart-months" aria-hidden="true">
+                  {months.map((month, index) => (
+                    <span key={`${month.label}-label-${index}`}>{month.label}</span>
+                  ))}
+                </div>
+              </>
+            ) : (
+              <p className="dash-muted">Nothing to chart yet — create an estimate to start the trend.</p>
+            )}
+          </section>
+
+          <section className="dash-card dash-total">
+            <h3>
+              <AppIcon name="coins" size={22} /> Total Project Value
+            </h3>
+            <b>{formatGhsOrNull(summary.value) ?? "—"}</b>
+            <p>Estimated value of all your saved projects.</p>
+          </section>
         </aside>
       </div>
-    </>
+    </div>
   );
 }
