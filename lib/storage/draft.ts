@@ -40,6 +40,15 @@ export function clearDraft(): void {
   window.dispatchEvent(new Event(DRAFT_EVENT));
 }
 
+/** After a project is saved, its in-progress draft must not offer a resume. */
+export function clearPlanDraft(): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.removeItem("estimo_estimate_draft_v1");
+  } catch {}
+  clearDraft();
+}
+
 export function draftHref(draft: EstimateDraft): string {
   const params = new URLSearchParams({ template: draft.template, quality: draft.quality });
   for (const [key, value] of Object.entries(draft.counts ?? {})) params.set(key, String(value));

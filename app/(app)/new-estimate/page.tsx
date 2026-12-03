@@ -29,6 +29,7 @@ import {
   type SpecialLoadInstance,
 } from "@/lib/quantity-engine/special-loads";
 import { saveEstimate } from "@/lib/storage/saved-estimates";
+import { clearPlanDraft } from "@/lib/storage/draft";
 import { readPreferences } from "@/lib/storage/preferences";
 import { pushCreate } from "@/lib/api/estimates";
 import type { PriceEntry } from "@/lib/quantity-engine/catalogue";
@@ -342,6 +343,7 @@ function NewEstimateContent() {
       },
     });
     void pushCreate(entry);
+    clearPlanDraft();
     setSaved(true);
     window.setTimeout(() => setSaved(false), 2500);
   };

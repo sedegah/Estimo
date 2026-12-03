@@ -417,3 +417,28 @@ html[data-theme="dark"] .ne-add-space:hover {
   background: #16345f;
   border-color: #3a5f94;
 }
+
+
+html[data-theme="dark"] :is(
+  .set-card h2 svg,
+  .dash-panel h3 svg,
+  .ne-panel h3 svg,
+  .guide-card h3 svg,
+  .guide-section h2 svg,
+  .help-video-body h3 svg,
+  .dash-section-head h2 svg
+) {
+  color: #9db8da !important;
+}
+
+html[data-theme="dark"] .app-rail-link {
+  color: #c7d2e0;
+}
+
+html[data-theme="dark"] .app-rail-link.is-active {
+  color: #fff;
+}
+
+html[data-theme="dark"] .app-rail-link.is-active .app-nav-icon {
+  color: var(--yellow);
+}
