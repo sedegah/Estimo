@@ -6,7 +6,7 @@ import { openCookieNotice } from "@/lib/cookie-notice";
 import { EstimoLogo } from "./estimo-logo";
 
 const AUTH_ROUTES = ["/signin", "/signup", "/sso-callback"];
-const APP_ROUTES = ["/dashboard", "/estimates", "/projects", "/settings"];
+const APP_ROUTES = ["/dashboard", "/estimates", "/projects", "/settings", "/new-estimate"];
 
 const ENQUIRIES_NUMBER = "+233 26 400 5400";
 const ENQUIRIES_HREF = "tel:+233264005400";

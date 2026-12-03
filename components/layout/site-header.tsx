@@ -12,7 +12,7 @@ export function SiteHeader({ signedIn = false }: { signedIn?: boolean }) {
   const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
   const isHeroPage = pathname === "/" || pathname.startsWith("/itemized");
   const isAuthRoute = pathname === "/signin" || pathname === "/signup";
-  const isAppRoute = ["/dashboard", "/estimates", "/projects", "/settings"].some(
+  const isAppRoute = ["/dashboard", "/estimates", "/projects", "/settings", "/new-estimate"].some(
     (route) => pathname === route || pathname.startsWith(`${route}/`),
   );
 
