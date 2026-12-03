@@ -422,7 +422,18 @@
 
 .app-rail-currency { width: 100%; }
 .app-rail-currency .currency-field { width: 100%; }
-.app-rail-currency .currency-select { width: 100%; border-radius: 9px; }
+.app-rail-currency .currency-select {
+  width: 100%;
+  border-radius: 9px;
+  background-color: transparent;
+  border-color: transparent;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .55);
+  padding-left: 6px;
+}
+.app-rail-currency .currency-select:hover {
+  background-color: rgba(255, 255, 255, .1);
+  border-color: rgba(255, 255, 255, .28);
+}
 
 .app-help {
   display: flex;

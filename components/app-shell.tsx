@@ -62,10 +62,6 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="app-rail-currency">
             <CurrencySelect />
           </div>
-          <a className="app-help" href="tel:+233264005400">
-            <AppIcon name="help" size={19} />
-            <span>Help &amp; Support</span>
-          </a>
         </div>
       </aside>
 
