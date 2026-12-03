@@ -35,7 +35,9 @@ import {
   customMaterialsTotal,
   parseCustomMaterials,
   parseExcludedMaterials,
+  parseMaterialOverrides,
   type CustomMaterial,
+  type MaterialOverride,
 } from "@/lib/custom-materials";
 import type { SpecLevel } from "@/lib/quantity-engine/types";
 import type { PointOverride, SpaceInput } from "@/lib/quantity-engine/types";
@@ -121,6 +123,7 @@ function SetupContent() {
     instances: SpecialLoadInstance[];
     customMaterials: CustomMaterial[];
     excludedMaterials: string[];
+    materialOverrides: Record<string, MaterialOverride>;
     bill: { totalGhs: number; lines: { name: string; quantity: number; unit: string; priceGhs: number | null }[] } | null;
   } | null>(null);
 
@@ -182,6 +185,7 @@ function SetupContent() {
           specialLoadInstances?: unknown[];
           customMaterials?: unknown[];
           excludedMaterials?: unknown[];
+          materialOverrides?: unknown;
           bill?: { totalGhs?: number; lines?: unknown[] };
         };
         if (!Array.isArray(draft.spaces)) {
@@ -220,12 +224,15 @@ function SetupContent() {
                 totalGhs: draft.bill.totalGhs,
                 lines: (draft.bill.lines as Record<string, unknown>[])
                   .filter((line) => typeof line.name === "string")
-                  .map((line) => ({
-                    name: String(line.name),
-                    quantity: Math.max(1, Math.round(Number(line.quantity) || 1)),
-                    unit: typeof line.unit === "string" ? line.unit : "No.",
-                    priceGhs: typeof line.priceGhs === "number" ? line.priceGhs : null,
-                  })),
+                  .map((line) => {
+                    const qty = Number(line.quantity);
+                    return {
+                      name: String(line.name),
+                      quantity: Number.isFinite(qty) && qty > 0 ? Math.round(qty * 100) / 100 : 1,
+                      unit: typeof line.unit === "string" ? line.unit : "No.",
+                      priceGhs: typeof line.priceGhs === "number" ? line.priceGhs : null,
+                    };
+                  }),
               }
             : null;
         if (draft.spaces.length === 0) {
@@ -238,6 +245,7 @@ function SetupContent() {
           instances: parseSpecialLoadInstances(draft.specialLoadInstances),
           customMaterials: parseCustomMaterials(draft.customMaterials),
           excludedMaterials: parseExcludedMaterials(draft.excludedMaterials),
+          materialOverrides: parseMaterialOverrides(draft.materialOverrides),
           bill,
         });
       } catch {
@@ -314,8 +322,9 @@ function SetupContent() {
         overrides: planOverrides,
         specialLoadInstances: instances,
         excludedMaterials: carried?.excludedMaterials,
+        materialOverrides: carried?.materialOverrides,
       }),
-    [planTemplateId, specLevel, planSpaces, prices, planOverrides, instances, carried?.excludedMaterials],
+    [planTemplateId, specLevel, planSpaces, prices, planOverrides, instances, carried?.excludedMaterials, carried?.materialOverrides],
   );
 
   /**
@@ -365,6 +374,7 @@ function SetupContent() {
           specialLoadInstances: instances,
           customMaterials,
           excludedMaterials: carried?.excludedMaterials ?? [],
+          materialOverrides: carried?.materialOverrides ?? {},
         }),
       );
     } catch {}
@@ -459,6 +469,7 @@ function SetupContent() {
           specialLoadInstances: carried.instances,
           customMaterials: carried.customMaterials,
           excludedMaterials: carried.excludedMaterials,
+          materialOverrides: carried.materialOverrides,
         }),
       );
     } catch {}

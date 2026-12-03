@@ -41,7 +41,7 @@ import {
   getSavedEstimate,
   updateSavedEstimate,
 } from "@/lib/storage/saved-estimates";
-import { customMaterialsToEstimateLines, parseCustomMaterials } from "@/lib/custom-materials";
+import { customMaterialsToEstimateLines, parseCustomMaterials, parseExcludedMaterials, parseMaterialOverrides } from "@/lib/custom-materials";
 import { pushDelete, pushUpdate } from "@/lib/api/estimates";
 import {
   STATUS_LABEL,
@@ -189,6 +189,7 @@ export default function ProjectPage() {
       overrides: quantities.overrides as PointOverride[] | undefined,
       specialLoadInstances: quantities.specialLoadInstances ?? [],
       excludedMaterials: quantities.excludedMaterials,
+      materialOverrides: quantities.materialOverrides,
       prices: livePrices ?? {},
     });
   }, [project, livePrices]);
@@ -407,7 +408,7 @@ export default function ProjectPage() {
     const liveItems =
       savedPlanLive?.lines.map((line) => ({
         name: line.catalogueName,
-        quantity: Math.max(1, Math.ceil(line.purchaseQuantity)),
+        quantity: line.purchaseQuantity,
         unit: line.catalogueUnit,
         priceGhs: line.unitPrice,
       })) ?? [];
@@ -490,7 +491,8 @@ export default function ProjectPage() {
             overrides: takeOff.overrides ?? [],
             specialLoadInstances: takeOff.specialLoadInstances ?? [],
             customMaterials: parseCustomMaterials(takeOff.customMaterials),
-            excludedMaterials: takeOff.excludedMaterials ?? [],
+            excludedMaterials: parseExcludedMaterials(takeOff.excludedMaterials),
+            materialOverrides: parseMaterialOverrides(takeOff.materialOverrides),
           }),
         );
       } catch {}
