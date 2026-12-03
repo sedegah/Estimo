@@ -135,6 +135,17 @@ export default function DashboardPage() {
         ))}
       </section>
 
+      <section className="dash-card dash-total">
+        <span className="dash-total-icon">
+          <AppIcon name="coins" size={24} />
+        </span>
+        <div className="dash-total-body">
+          <h3>Total Project Value</h3>
+          <p>Estimated value of all your saved projects.</p>
+        </div>
+        <b>{formatGhsOrNull(summary.value) ?? "—"}</b>
+      </section>
+
       {draft ? (
         <section className="dash-card dash-resume">
           <span className="dash-resume-icon">
@@ -318,14 +329,6 @@ export default function DashboardPage() {
             ) : (
               <p className="dash-muted">Nothing to chart yet — create an estimate to start the trend.</p>
             )}
-          </section>
-
-          <section className="dash-card dash-total">
-            <h3>
-              <AppIcon name="coins" size={22} /> Total Project Value
-            </h3>
-            <b>{formatGhsOrNull(summary.value) ?? "—"}</b>
-            <p>Estimated value of all your saved projects.</p>
           </section>
         </aside>
       </div>

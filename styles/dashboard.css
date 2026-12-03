@@ -555,33 +555,51 @@
 /* ── total value ─────────────────────────────────────────────────────────── */
 
 .dash-total {
-  padding: 17px 20px 18px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 15px 20px;
   background: #fef6df;
   border: 1px solid #f4e3b3;
   border-left: 5px solid #e6a800;
 }
 
+.dash-total-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: #fbe9b0;
+  color: #8a5a00;
+}
+
+.dash-total-body {
+  display: grid;
+  gap: 2px;
+}
+
 .dash-total h3 {
-  font-size: 14px;
-}
-
-.dash-total h3 svg {
-  color: #c98a00;
-}
-
-.dash-total b {
-  display: block;
-  margin: 8px 0 4px;
+  margin: 0;
   color: var(--navy);
-  font-size: 26px;
-  letter-spacing: -.025em;
-  line-height: 1.1;
+  font-size: 15px;
+  letter-spacing: -.01em;
 }
 
 .dash-total p {
   margin: 0;
   color: #7a6a3a;
   font-size: 11.5px;
+}
+
+.dash-total b {
+  margin-left: auto;
+  color: var(--navy);
+  font-size: 27px;
+  letter-spacing: -.03em;
+  line-height: 1.1;
 }
 
 .dash-muted {
@@ -597,9 +615,6 @@
   }
   .dash-right {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .dash-total {
-    grid-column: 1 / -1;
   }
   .dash-templates {
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -629,6 +644,10 @@
     margin-left: 0;
   }
   .dash-resume .dash-btn {
+    width: 100%;
+  }
+  .dash-total b {
+    margin-left: 0;
     width: 100%;
   }
   .dash-stat {
