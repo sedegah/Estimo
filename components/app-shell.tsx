@@ -54,7 +54,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </nav>
 
         <div className="app-rail-photo" aria-hidden="true">
-          <img src="/brand/estimo-rail-banner.png" alt="" width={474} height={568} loading="lazy" />
+          <img src="/brand/estimo-rail-banner.png" alt="" width={466} height={568} loading="lazy" />
         </div>
 
         <div className="app-rail-footer">
