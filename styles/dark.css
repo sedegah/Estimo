@@ -894,3 +894,34 @@ html[data-theme="dark"] :is(
   background: #102a52 !important;
   box-shadow: none !important;
 }
+
+
+html[data-theme="dark"] .catalogue-chip {
+  background: #16345f !important;
+  border-color: #2b4a78 !important;
+  color: #e9effa !important;
+}
+
+html[data-theme="dark"] .catalogue-chip:hover {
+  border-color: #3f639b !important;
+}
+
+html[data-theme="dark"] .catalogue-chip.is-active {
+  background: var(--yellow) !important;
+  border-color: var(--yellow) !important;
+  color: #14213d !important;
+}
+
+html[data-theme="dark"] .catalogue-chip-count {
+  background: #0c2344 !important;
+  color: #b9c8de !important;
+}
+
+html[data-theme="dark"] .catalogue-chip.is-active .catalogue-chip-count {
+  background: rgba(0, 0, 0, .14) !important;
+  color: #14213d !important;
+}
+
+html[data-theme="dark"] .catalogue-result {
+  color: #9aa7bd !important;
+}
