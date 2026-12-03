@@ -9,8 +9,8 @@ type Template = {
 };
 
 const homes: Template[] = [
-  { label: "Single Room", code: "HOME-1R", caption: "Starter room / compact living" },
-  { label: "1-Bedroom Home", code: "HOME-1B", caption: "Small apartment or annex" },
+  { label: "Single Room Self Contain", code: "HOME-1R", caption: "Self contain / compact living" },
+  { label: "Chamber & Hall Self Contain", code: "HOME-1B", caption: "Chamber and hall apartment" },
   { label: "2-Bedroom Home", code: "HOME-2B", caption: "Quickest way to a full estimate" },
   { label: "3-Bedroom Home", code: "HOME-3B", caption: "Family home" },
   { label: "4-Bedroom / Villa", code: "HOME-4B", caption: "Larger premium home" },

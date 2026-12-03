@@ -17,8 +17,8 @@ import type { SavedEstimate } from "@/lib/types";
 type TemplateTile = { code: string; label: string; note: string; icon: AppIconName };
 
 const TEMPLATES: TemplateTile[] = [
-  { code: "HOME-1R", label: "Single Room", note: "Room / Studio", icon: "home" },
-  { code: "HOME-1B", label: "1-Bedroom", note: "Small Home", icon: "bed" },
+  { code: "HOME-1R", label: "Single Room Self Contain", note: "Self contain / studio", icon: "home" },
+  { code: "HOME-1B", label: "Chamber & Hall Self Contain", note: "Chamber and hall", icon: "bed" },
   { code: "HOME-2B", label: "2-Bedroom", note: "Family Home", icon: "bed" },
   { code: "HOME-3B", label: "3-Bedroom", note: "Larger Home", icon: "home" },
   { code: "HOME-4B", label: "Villa", note: "Premium Home", icon: "villa" },

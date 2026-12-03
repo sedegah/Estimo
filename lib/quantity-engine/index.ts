@@ -38,8 +38,8 @@ export type { EngineResult, MaterialQuantity, PointOverride, SpaceInput, SpecLev
 
 export const PROJECT_TYPES = [
   { key: "container_kiosk", label: "Container / Kiosk" },
-  { key: "single_room", label: "Single Room" },
-  { key: "one_bedroom", label: "1-Bedroom Home" },
+  { key: "single_room", label: "Single Room Self Contain" },
+  { key: "one_bedroom", label: "Chamber & Hall Self Contain" },
   { key: "two_bedroom", label: "2-Bedroom Home" },
   { key: "three_bedroom", label: "3-Bedroom Home" },
   { key: "four_bedroom_villa", label: "4-Bedroom / Villa" },

@@ -315,8 +315,8 @@ const workshopFields: SpaceField[] = [
 ];
 
 export const PROJECT_TYPES: Record<string, ProjectType> = {
-  "HOME-1R": { code: "HOME-1R", label: "Single Room", kind: "home", base: 9800, floor: 4200, fields: homeFields },
-  "HOME-1B": { code: "HOME-1B", label: "1-Bedroom Home", kind: "home", base: 12800, floor: 5000, fields: homeFields },
+  "HOME-1R": { code: "HOME-1R", label: "Single Room Self Contain", kind: "home", base: 9800, floor: 4200, fields: homeFields },
+  "HOME-1B": { code: "HOME-1B", label: "Chamber & Hall Self Contain", kind: "home", base: 12800, floor: 5000, fields: homeFields },
   "HOME-2B": { code: "HOME-2B", label: "2-Bedroom Home", kind: "home", base: 16800, floor: 6000, fields: homeFields },
   "HOME-3B": { code: "HOME-3B", label: "3-Bedroom Home", kind: "home", base: 22000, floor: 7500, fields: homeFields },
   "HOME-4B": { code: "HOME-4B", label: "4-Bedroom / Villa", kind: "home", base: 30000, floor: 9500, fields: homeFields },
