@@ -2,50 +2,50 @@
 
 html[data-theme="dark"] {
   color-scheme: dark;
-  --surface: #0a1120;
+  --surface: #0a1a33;
   --charcoal: #e6edf7;
   --line: #27344a;
   --muted: #9aa7bd;
   --yellow-soft: #3a3011;
-  background: #0a1120;
+  background: #0a1a33;
 }
 
 html[data-theme="dark"] body {
-  background: #0a1120;
+  background: #0a1a33;
   color: #e6edf7;
 }
 
 html[data-theme="dark"] .shell,
 html[data-theme="dark"] .app-shell,
 html[data-theme="dark"] .page-shell {
-  background: #0a1120;
+  background: #0a1a33;
 }
 
 /* ── app chrome ──────────────────────────────────────────────────────────── */
 
 html[data-theme="dark"] .app-topbar {
-  background: #0d1728;
+  background: #0c2344;
   border-bottom-color: #1f2c42;
 }
 
 html[data-theme="dark"] .app-search-trigger,
 html[data-theme="dark"] .app-bell,
 html[data-theme="dark"] .app-user {
-  background: #111b2c;
-  border-color: #2a3852;
+  background: #102a52;
+  border-color: #2b4a78;
   color: #c8d4e6;
 }
 
 html[data-theme="dark"] .app-search-trigger:hover,
 html[data-theme="dark"] .app-bell:hover {
-  background: #17233a;
+  background: #16345f;
   color: #fff;
   border-color: #3a4c6b;
 }
 
 html[data-theme="dark"] .app-search-trigger kbd {
   background: #0b1424;
-  border-color: #2a3852;
+  border-color: #2b4a78;
   color: #8fa0ba;
 }
 
@@ -135,8 +135,8 @@ html[data-theme="dark"] :is(
   .quantities-summary,
   .quantities-total
 ) {
-  background: #111b2c !important;
-  border-color: #26324a !important;
+  background: #102a52 !important;
+  border-color: #1f3a60 !important;
   box-shadow: none !important;
 }
 
@@ -158,13 +158,13 @@ html[data-theme="dark"] :is(
   select:not(.currency-select),
   textarea
 ) {
-  background: #0e1726 !important;
-  border-color: #2b3a55 !important;
+  background: #0c2344 !important;
+  border-color: #2b4a78 !important;
   color: #e6edf7 !important;
 }
 
 html[data-theme="dark"] option {
-  background: #0e1726;
+  background: #0c2344;
   color: #e6edf7;
 }
 
@@ -174,17 +174,17 @@ html[data-theme="dark"] .set-field > span {
 }
 
 html[data-theme="dark"] .set-segment {
-  background: #0e1726;
-  border-color: #2b3a55;
+  background: #0c2344;
+  border-color: #2b4a78;
 }
 
 html[data-theme="dark"] .set-segment button {
-  background: #0e1726;
+  background: #0c2344;
   color: #9aa7bd;
 }
 
 html[data-theme="dark"] .set-segment button + button {
-  border-left-color: #2b3a55;
+  border-left-color: #2b4a78;
 }
 
 html[data-theme="dark"] .set-segment button.is-on {
@@ -197,7 +197,7 @@ html[data-theme="dark"] .set-toggle {
 }
 
 html[data-theme="dark"] .set-toggle input {
-  background: #2b3a55;
+  background: #2b4a78;
 }
 
 html[data-theme="dark"] .set-toggle input::after {
@@ -205,28 +205,28 @@ html[data-theme="dark"] .set-toggle input::after {
 }
 
 html[data-theme="dark"] .set-logo {
-  background: #0e1726;
-  border-color: #2b3a55;
+  background: #0c2344;
+  border-color: #2b4a78;
 }
 
 html[data-theme="dark"] .set-logo img {
-  background: #0e1726;
+  background: #0c2344;
 }
 
 /* ── tables ──────────────────────────────────────────────────────────────── */
 
 html[data-theme="dark"] :is(.dash-table, .ne-table, .data-table, .quantities-table) th {
-  background: #182338 !important;
+  background: #16345f !important;
   color: #c9d5e8 !important;
 }
 
 html[data-theme="dark"] :is(.dash-table, .ne-table, .data-table, .quantities-table) td {
-  border-color: #243149 !important;
+  border-color: #1f3a60 !important;
   color: #dfe8f5 !important;
 }
 
 html[data-theme="dark"] :is(.dash-table, .ne-table) tbody tr:hover {
-  background: #162032 !important;
+  background: #16345f !important;
 }
 
 html[data-theme="dark"] .ne-table tfoot td {
@@ -236,8 +236,8 @@ html[data-theme="dark"] .ne-table tfoot td {
 }
 
 html[data-theme="dark"] .ne-stepper button {
-  background: #0e1726;
-  border-color: #2b3a55;
+  background: #0c2344;
+  border-color: #2b4a78;
   color: #e6edf7;
 }
 
@@ -274,8 +274,8 @@ html[data-theme="dark"] :is(.ne-info p, .guide-cta p, .help-support p, .guide-co
 }
 
 html[data-theme="dark"] .ne-load {
-  background: #111b2c;
-  border-color: #26324a;
+  background: #102a52;
+  border-color: #1f3a60;
 }
 
 html[data-theme="dark"] .ne-load:has(input:checked) {
@@ -284,7 +284,7 @@ html[data-theme="dark"] .ne-load:has(input:checked) {
 }
 
 html[data-theme="dark"] .set-about {
-  background: #10203a !important;
+  background: #102a52 !important;
   border-color: #1f3a5c !important;
 }
 
@@ -305,13 +305,13 @@ html[data-theme="dark"] .guide-contact-btn {
 /* ── buttons ─────────────────────────────────────────────────────────────── */
 
 html[data-theme="dark"] :is(.ne-btn-quiet, .set-btn-quiet, .btn-outline, .btn-secondary) {
-  background: #111b2c;
-  border-color: #2b3a55;
+  background: #102a52;
+  border-color: #2b4a78;
   color: #dfe8f5;
 }
 
 html[data-theme="dark"] :is(.ne-btn-quiet, .set-btn-quiet, .btn-outline, .btn-secondary):hover {
-  background: #17233a;
+  background: #16345f;
   border-color: #3a4c6b;
 }
 
@@ -325,4 +325,95 @@ html[data-theme="dark"] .guide-card a,
 html[data-theme="dark"] .help-link,
 html[data-theme="dark"] .guide-back {
   color: #7fb0ff;
+}
+
+
+/* ── navy-specific surfaces ─────────────────────────────────────────────── */
+
+html[data-theme="dark"] .dash-hero {
+  border-bottom-color: #1f3a60;
+}
+
+html[data-theme="dark"] .dash-hero-value {
+  background: #102a52 !important;
+  border-color: #1f3a60 !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="dark"] .dash-hero-value span {
+  color: #a9b8d0;
+}
+
+html[data-theme="dark"] .dash-hero-value strong {
+  color: #f3f7ff;
+}
+
+html[data-theme="dark"] .dash-template {
+  background: #102a52 !important;
+  border-color: #1f3a60 !important;
+}
+
+html[data-theme="dark"] .dash-template:hover {
+  background: #16345f !important;
+  border-color: #5a4a14 !important;
+}
+
+html[data-theme="dark"] .dash-template b {
+  color: #eef3fb !important;
+}
+
+html[data-theme="dark"] .dash-template small {
+  color: #a9b8d0 !important;
+}
+
+html[data-theme="dark"] .dash-template svg {
+  color: #cfe0ff;
+}
+
+html[data-theme="dark"] .dash-resume-total {
+  color: #f5d98a !important;
+}
+
+html[data-theme="dark"] :is(.dash-project-name, .dash-project-name span) {
+  color: #eef3fb !important;
+}
+
+html[data-theme="dark"] .dash-row-open,
+html[data-theme="dark"] .dash-row-open:hover {
+  color: #8ab4ff;
+}
+
+html[data-theme="dark"] .ne-steps {
+  background: #102a52 !important;
+  border-color: #1f3a60 !important;
+}
+
+html[data-theme="dark"] .ne-step-num {
+  background: #16345f;
+  color: #c4d4ea;
+}
+
+html[data-theme="dark"] .ne-step.is-active .ne-step-num {
+  background: var(--yellow);
+  color: #14213d;
+}
+
+html[data-theme="dark"] .ne-step.is-done .ne-step-num {
+  background: #1f3a60;
+  color: #e9effa;
+}
+
+html[data-theme="dark"] .app-content :is(h1, h2, h3, h4),
+html[data-theme="dark"] :is(.dash-section-head h2, .ne-section h2, .set-card h2, .guide-section h2, .help-section h2, .help-video-body h3, .guide-card h3, .dash-panel h3, .ne-panel h3) {
+  color: #f3f7ff !important;
+}
+
+html[data-theme="dark"] .ne-add-space {
+  border-color: #2b4a78;
+  color: #8ab4ff;
+}
+
+html[data-theme="dark"] .ne-add-space:hover {
+  background: #16345f;
+  border-color: #3a5f94;
 }
