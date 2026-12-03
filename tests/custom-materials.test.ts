@@ -6,6 +6,8 @@ import {
   customMaterialsToEstimateLines,
   customMaterialsTotal,
   parseCustomMaterials,
+  parseExcludedMaterials,
+  partitionExcludedLines,
   searchCatalogueSuggestions,
   type SearchableCatalogueItem,
 } from "../lib/custom-materials.ts";
@@ -107,4 +109,30 @@ test("hydrateBasketPrices fills missing or updated prices from live catalogue an
   assert.equal(items[0]?.priceGhs, 50);
   assert.equal(items[0]?.brandName, "UNO");
   assert.equal(items[1]?.priceGhs, 480);
+});
+
+test("parseExcludedMaterials and partitionExcludedLines filter removed catalogue items cleanly", () => {
+  const excluded = parseExcludedMaterials([
+    "mat-sws-sw-1g1w",
+    "  mat-sws-sw-1g1w ",
+    "",
+    123,
+    null,
+    "mat-acc-box-1g-35",
+  ]);
+  assert.deepEqual(excluded, ["mat-sws-sw-1g1w", "mat-acc-box-1g-35"]);
+  assert.deepEqual(parseExcludedMaterials("not-an-array"), []);
+
+  const allLines = [
+    { catalogueId: "mat-sws-sw-1g1w", name: "1-Gang 1-Way Light Switch", amount: 96 },
+    { catalogueId: "mat-acc-box-1g-35", name: "1-Gang 35mm Flush Box", amount: 594 },
+    { catalogueId: "mat-lgt-down-12w", name: "12W LED Downlight", amount: 325 },
+  ];
+  const { active, removed } = partitionExcludedLines(allLines, excluded);
+  assert.deepEqual(active.map((line) => line.catalogueId), ["mat-lgt-down-12w"]);
+  assert.deepEqual(removed.map((line) => line.catalogueId), ["mat-sws-sw-1g1w", "mat-acc-box-1g-35"]);
+
+  const unchanged = partitionExcludedLines(allLines, []);
+  assert.equal(unchanged.active.length, 3);
+  assert.equal(unchanged.removed.length, 0);
 });

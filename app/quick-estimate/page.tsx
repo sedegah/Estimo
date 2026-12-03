@@ -34,6 +34,7 @@ import {
   customMaterialsToEstimateLines,
   customMaterialsTotal,
   parseCustomMaterials,
+  parseExcludedMaterials,
   type CustomMaterial,
 } from "@/lib/custom-materials";
 import type { SpecLevel } from "@/lib/quantity-engine/types";
@@ -236,9 +237,7 @@ function SetupContent() {
           overrides: draft.overrides ?? [],
           instances: parseSpecialLoadInstances(draft.specialLoadInstances),
           customMaterials: parseCustomMaterials(draft.customMaterials),
-          excludedMaterials: Array.isArray(draft.excludedMaterials)
-            ? draft.excludedMaterials.filter((id): id is string => typeof id === "string" && id.length > 0)
-            : [],
+          excludedMaterials: parseExcludedMaterials(draft.excludedMaterials),
           bill,
         });
       } catch {

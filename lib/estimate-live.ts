@@ -10,7 +10,7 @@ import {
   type SpaceRouteRow,
   type SpecialLoadInstance,
 } from "@/lib/quantity-engine/special-loads";
-import { customMaterialsTotal, parseCustomMaterials } from "@/lib/custom-materials";
+import { customMaterialsTotal, parseCustomMaterials, parseExcludedMaterials, partitionExcludedLines } from "@/lib/custom-materials";
 import type { CatalogueMaterial, SavedEstimate } from "@/lib/types";
 import globalParameters from "@/lib/data/quantity-engine/global_parameters.json";
 import roomRules from "@/lib/data/quantity-engine/room_rules.json";
@@ -379,9 +379,11 @@ export function liveEstimate(options: {
     drawBoxPerM: params.drawbox_per_conduit_m,
   });
 
-  const excluded = options.excludedMaterials?.length ? new Set(options.excludedMaterials) : null;
   const allLines = priceQuantities(result.materialQuantities, options.prices, catalogueMap);
-  const lines = excluded ? allLines.filter((line) => !excluded.has(line.catalogueId)) : allLines;
+  const { active: lines } = partitionExcludedLines(
+    allLines,
+    parseExcludedMaterials(options.excludedMaterials),
+  );
   const total = Math.round(lines.reduce((sum, line) => sum + (line.amount ?? 0), 0) * 100) / 100;
 
   return { total, pricedCount: lines.filter((line) => line.unitPrice !== null).length, lines, result };

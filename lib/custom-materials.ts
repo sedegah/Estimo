@@ -15,7 +15,18 @@ export const CUSTOM_MATERIAL_UNITS: { value: string; label: string }[] = [
   { value: "set", label: "sets" },
   { value: "roll", label: "rolls" },
   { value: "box", label: "boxes" },
+  { value: "coil", label: "coils" },
+  { value: "pack", label: "packs" },
+  { value: "pair", label: "pairs" },
+  { value: "lot", label: "lots" },
+  { value: "strip", label: "strips" },
+  { value: "bag", label: "bags" },
 ];
+
+export interface MaterialOverride {
+  quantity?: number;
+  unit?: string;
+}
 
 export function customMaterialAmount(item: Pick<CustomMaterial, "quantity" | "unitCostGhs">): number {
   if (!Number.isFinite(item.quantity) || !Number.isFinite(item.unitCostGhs)) return 0;
@@ -113,4 +124,91 @@ export function parseCustomMaterials(raw: unknown): CustomMaterial[] {
     });
   }
   return valid;
+}
+
+/** Normalizes a persisted list of excluded catalogue material IDs into unique non-empty strings. */
+export function parseExcludedMaterials(raw: unknown): string[] {
+  if (!Array.isArray(raw)) return [];
+  const seen = new Set<string>();
+  const valid: string[] = [];
+  for (const entry of raw) {
+    if (typeof entry !== "string") continue;
+    const id = entry.trim();
+    if (!id || seen.has(id)) continue;
+    seen.add(id);
+    valid.push(id);
+  }
+  return valid;
+}
+
+/** Splits priced catalogue lines into active lines and lines removed by the user. */
+export function partitionExcludedLines<T extends { catalogueId: string }>(
+  lines: readonly T[],
+  excludedIds: readonly string[],
+): { active: T[]; removed: T[] } {
+  if (!excludedIds.length) return { active: [...lines], removed: [] };
+  const excluded = new Set(excludedIds);
+  const active: T[] = [];
+  const removed: T[] = [];
+  for (const line of lines) {
+    if (excluded.has(line.catalogueId)) removed.push(line);
+    else active.push(line);
+  }
+  return { active, removed };
+}
+
+/** Normalizes persisted per-material quantity/unit overrides keyed by catalogue ID. */
+export function parseMaterialOverrides(raw: unknown): Record<string, MaterialOverride> {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
+  const valid: Record<string, MaterialOverride> = {};
+  for (const [key, entry] of Object.entries(raw as Record<string, unknown>)) {
+    const id = key.trim();
+    if (!id || !entry || typeof entry !== "object") continue;
+    const obj = entry as Record<string, unknown>;
+    const override: MaterialOverride = {};
+    if (typeof obj.quantity === "number" && Number.isFinite(obj.quantity) && obj.quantity > 0) {
+      override.quantity = Math.round(obj.quantity * 100) / 100;
+    }
+    if (typeof obj.unit === "string" && obj.unit.trim()) {
+      override.unit = obj.unit.trim();
+    }
+    if (override.quantity !== undefined || override.unit !== undefined) {
+      valid[id] = override;
+    }
+  }
+  return valid;
+}
+
+/** Applies user quantity and unit overrides to priced engine lines and recalculates amounts. */
+export function applyMaterialOverrides<
+  T extends {
+    catalogueId: string;
+    quantity: number;
+    purchaseQuantity: number;
+    catalogueUnit: string;
+    unitPrice: number | null;
+    amount: number | null;
+  },
+>(
+  lines: readonly T[],
+  overrides: Record<string, MaterialOverride>,
+): (T & { overridden?: boolean })[] {
+  return lines.map((line) => {
+    const override = overrides[line.catalogueId];
+    if (!override) return line;
+    const nextQty = override.quantity !== undefined ? override.quantity : line.purchaseQuantity;
+    const nextUnit = override.unit !== undefined ? override.unit : line.catalogueUnit;
+    const overridden = nextQty !== line.purchaseQuantity || nextUnit !== line.catalogueUnit;
+    if (!overridden) return line;
+    const nextAmount =
+      line.unitPrice !== null ? Math.round(line.unitPrice * nextQty * 100) / 100 : null;
+    return {
+      ...line,
+      quantity: nextQty,
+      purchaseQuantity: nextQty,
+      catalogueUnit: nextUnit,
+      amount: nextAmount,
+      overridden: true,
+    };
+  });
 }

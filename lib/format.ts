@@ -73,3 +73,15 @@ export function formatDate(iso: string): string {
     year: "numeric",
   }).format(new Date(iso));
 }
+
+/** "26 Nov 2026, 10:24 AM" — the timestamp shown beside saved work. */
+export function formatDateTime(iso: string): string {
+  return new Intl.DateTimeFormat("en-GH", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+  }).format(new Date(iso));
+}

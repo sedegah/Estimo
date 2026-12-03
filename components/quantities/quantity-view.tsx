@@ -50,6 +50,8 @@ import {
   customMaterialsToEstimateLines,
   customMaterialsTotal,
   parseCustomMaterials,
+  parseExcludedMaterials,
+  partitionExcludedLines,
   searchCatalogueSuggestions,
   type CustomMaterial,
   type SearchableCatalogueItem,
@@ -368,11 +370,7 @@ export function QuantityView(props: Props) {
         setSpecLevel(draft.specLevel ?? "standard");
         setSpaces(draftSpaces);
         setCustomMaterials(parseCustomMaterials(draft.customMaterials));
-        setExcludedMaterials(
-          Array.isArray(draft.excludedMaterials)
-            ? draft.excludedMaterials.filter((id): id is string => typeof id === "string" && id.length > 0)
-            : [],
-        );
+        setExcludedMaterials(parseExcludedMaterials(draft.excludedMaterials));
         // new drafts carry whole instances; older ones only carried load keys
         const stored = dedupeLoads(parseSpecialLoadInstances(draft.specialLoadInstances));
         const defaults = defaultPlanAdditions({
@@ -602,14 +600,9 @@ export function QuantityView(props: Props) {
     () => priceQuantities(result.materialQuantities, livePrices, catalogueMap),
     [result.materialQuantities, livePrices, catalogueMap],
   );
-  const excludedSet = useMemo(() => new Set(excludedMaterials), [excludedMaterials]);
-  const lines = useMemo(
-    () => allLines.filter((line) => !excludedSet.has(line.catalogueId)),
-    [allLines, excludedSet],
-  );
-  const removedLines = useMemo(
-    () => allLines.filter((line) => excludedSet.has(line.catalogueId)),
-    [allLines, excludedSet],
+  const { active: lines, removed: removedLines } = useMemo(
+    () => partitionExcludedLines(allLines, excludedMaterials),
+    [allLines, excludedMaterials],
   );
 
   const customTotal = useMemo(() => customMaterialsTotal(customMaterials), [customMaterials]);
@@ -811,8 +804,9 @@ export function QuantityView(props: Props) {
    */
   const saveEstimateNow = async () => {
     const pricesNow = await loadPrices();
-    const saveLines = priceQuantities(result.materialQuantities, pricesNow, catalogueMap).filter(
-      (line) => !excludedSet.has(line.catalogueId),
+    const { active: saveLines } = partitionExcludedLines(
+      priceQuantities(result.materialQuantities, pricesNow, catalogueMap),
+      excludedMaterials,
     );
     const saveItems = [
       ...saveLines.map((line) => ({
