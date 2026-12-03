@@ -2,13 +2,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import {
-  applyMaterialOverrides,
   customMaterialAmount,
   customMaterialsToEstimateLines,
   customMaterialsTotal,
   parseCustomMaterials,
   parseExcludedMaterials,
-  parseMaterialOverrides,
   partitionExcludedLines,
   searchCatalogueSuggestions,
   type SearchableCatalogueItem,
@@ -137,61 +135,4 @@ test("parseExcludedMaterials and partitionExcludedLines filter removed catalogue
   const unchanged = partitionExcludedLines(allLines, []);
   assert.equal(unchanged.active.length, 3);
   assert.equal(unchanged.removed.length, 0);
-});
-
-test("parseMaterialOverrides and applyMaterialOverrides update quantity, unit, and amount", () => {
-  const overrides = parseMaterialOverrides({
-    "mat-sws-sw-1g1w": { quantity: 10, unit: "box" },
-    "mat-cab-sc-cu-2p5": { quantity: 3.5 },
-    "mat-bad": { quantity: -2, unit: "  " },
-    "": { quantity: 5 },
-  });
-
-  assert.deepEqual(overrides, {
-    "mat-sws-sw-1g1w": { quantity: 10, unit: "box" },
-    "mat-cab-sc-cu-2p5": { quantity: 3.5 },
-  });
-  assert.deepEqual(parseMaterialOverrides(["not-an-object"]), {});
-
-  const lines = [
-    {
-      catalogueId: "mat-sws-sw-1g1w",
-      quantity: 6,
-      purchaseQuantity: 6,
-      catalogueUnit: "No.",
-      unitPrice: 16,
-      amount: 96,
-    },
-    {
-      catalogueId: "mat-cab-sc-cu-2p5",
-      quantity: 348,
-      purchaseQuantity: 348,
-      catalogueUnit: "m",
-      unitPrice: 6,
-      amount: 2088,
-    },
-    {
-      catalogueId: "mat-lgt-down-12w",
-      quantity: 5,
-      purchaseQuantity: 5,
-      catalogueUnit: "No.",
-      unitPrice: null,
-      amount: null,
-    },
-  ];
-
-  const updated = applyMaterialOverrides(lines, overrides);
-  assert.equal(updated[0]?.quantity, 10);
-  assert.equal(updated[0]?.purchaseQuantity, 10);
-  assert.equal(updated[0]?.catalogueUnit, "box");
-  assert.equal(updated[0]?.amount, 160);
-  assert.equal(updated[0]?.overridden, true);
-
-  assert.equal(updated[1]?.quantity, 3.5);
-  assert.equal(updated[1]?.catalogueUnit, "m");
-  assert.equal(updated[1]?.amount, 21);
-  assert.equal(updated[1]?.overridden, true);
-
-  assert.equal(updated[2]?.quantity, 5);
-  assert.equal(updated[2]?.overridden, undefined);
 });

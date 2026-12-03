@@ -46,17 +46,14 @@ const CODE_FOR_PROJECT_TYPE: Record<string, string> = Object.fromEntries(
 import { pricedCount, pricedTotal } from "@/lib/estimate-total";
 import {
   CUSTOM_MATERIAL_UNITS,
-  applyMaterialOverrides,
   customMaterialAmount,
   customMaterialsToEstimateLines,
   customMaterialsTotal,
   parseCustomMaterials,
   parseExcludedMaterials,
-  parseMaterialOverrides,
   partitionExcludedLines,
   searchCatalogueSuggestions,
   type CustomMaterial,
-  type MaterialOverride,
   type SearchableCatalogueItem,
 } from "@/lib/custom-materials";
 import { unitLabel, formatGhs } from "@/lib/format";
@@ -180,32 +177,16 @@ function dedupeLoads(instances: SpecialLoadInstance[]): SpecialLoadInstance[] {
 
 /** Names stay readable: one master bedroom, the rest numbered per room type. */
 /** Dimensions and quantities may be cleared while typing; values commit when valid. */
-function NumberCell({
-  value,
-  min,
-  step,
-  className,
-  ariaLabel,
-  onCommit,
-}: {
-  value: number;
-  min: number;
-  step: number | "any";
-  className?: string;
-  ariaLabel?: string;
-  onCommit: (next: number) => void;
-}) {
+function NumberCell({ value, min, step, onCommit }: { value: number; min: number; step: number; onCommit: (next: number) => void }) {
   const [text, setText] = useState(String(value));
   useEffect(() => {
     setText(String(value));
   }, [value]);
   return (
     <input
-      className={className}
       type="number"
       min={min}
       step={step}
-      aria-label={ariaLabel}
       value={text}
       onChange={(event) => {
         const raw = event.target.value;
@@ -223,77 +204,6 @@ function NumberCell({
         }
       }}
     />
-  );
-}
-
-/** Shared inline stepper + unit selector for both engineered and custom material lines. */
-function MaterialQuantityUnitControl({
-  name,
-  quantity,
-  unit,
-  onQuantityChange,
-  onUnitChange,
-}: {
-  name: string;
-  quantity: number;
-  unit: string;
-  onQuantityChange: (next: number) => void;
-  onUnitChange: (nextUnit: string) => void;
-}) {
-  const stepDown = () => {
-    const next = Math.max(1, Math.round((quantity - 1) * 100) / 100);
-    onQuantityChange(next);
-  };
-  const stepUp = () => {
-    const next = Math.round((quantity + 1) * 100) / 100;
-    onQuantityChange(next);
-  };
-
-  return (
-    <div className="quantities-qty-cell">
-      <div className="quantities-qty-stepper">
-        <button
-          type="button"
-          className="quantities-stepper-btn"
-          aria-label={`Decrease ${name} quantity`}
-          disabled={quantity <= 1}
-          onClick={stepDown}
-        >
-          −
-        </button>
-        <NumberCell
-          className="quantities-inline-input"
-          value={quantity}
-          min={0.01}
-          step="any"
-          ariaLabel={`${name} quantity`}
-          onCommit={(next) => onQuantityChange(Math.round(next * 100) / 100)}
-        />
-        <button
-          type="button"
-          className="quantities-stepper-btn"
-          aria-label={`Increase ${name} quantity`}
-          onClick={stepUp}
-        >
-          +
-        </button>
-      </div>
-      <select
-        className="quantities-unit-select"
-        aria-label={`${name} unit`}
-        value={unit}
-        onChange={(event) => onUnitChange(event.target.value)}
-      >
-        {CUSTOM_MATERIAL_UNITS.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-        {!CUSTOM_MATERIAL_UNITS.some((option) => option.value === unit) ? (
-          <option value={unit}>{unitLabel(unit)}</option>
-        ) : null}
-      </select>
-    </div>
   );
 }
 
@@ -377,7 +287,6 @@ export function QuantityView(props: Props) {
   const [instances, setInstances] = useState<SpecialLoadInstance[]>(openingDefaults.instances);
   const [openLoadId, setOpenLoadId] = useState<string | null>(null);
   const [excludedMaterials, setExcludedMaterials] = useState<string[]>([]);
-  const [materialOverrides, setMaterialOverrides] = useState<Record<string, MaterialOverride>>({});
   const [customMaterials, setCustomMaterials] = useState<CustomMaterial[]>([]);
   const [customName, setCustomName] = useState("");
   const [customQty, setCustomQty] = useState("1");
@@ -450,7 +359,6 @@ export function QuantityView(props: Props) {
         specialLoadInstances?: unknown[];
         customMaterials?: unknown[];
         excludedMaterials?: unknown[];
-        materialOverrides?: unknown;
       };
       if (draft.templateId && props.spacesByTemplate[draft.templateId] && Array.isArray(draft.spaces)) {
         const restoredTemplate = props.templates.find((entry) => entry.id === draft.templateId);
@@ -463,7 +371,6 @@ export function QuantityView(props: Props) {
         setSpaces(draftSpaces);
         setCustomMaterials(parseCustomMaterials(draft.customMaterials));
         setExcludedMaterials(parseExcludedMaterials(draft.excludedMaterials));
-        setMaterialOverrides(parseMaterialOverrides(draft.materialOverrides));
         // new drafts carry whole instances; older ones only carried load keys
         const stored = dedupeLoads(parseSpecialLoadInstances(draft.specialLoadInstances));
         const defaults = defaultPlanAdditions({
@@ -693,13 +600,9 @@ export function QuantityView(props: Props) {
     () => priceQuantities(result.materialQuantities, livePrices, catalogueMap),
     [result.materialQuantities, livePrices, catalogueMap],
   );
-  const { active: activeLines, removed: removedLines } = useMemo(
+  const { active: lines, removed: removedLines } = useMemo(
     () => partitionExcludedLines(allLines, excludedMaterials),
     [allLines, excludedMaterials],
-  );
-  const lines = useMemo(
-    () => applyMaterialOverrides(activeLines, materialOverrides),
-    [activeLines, materialOverrides],
   );
 
   const customTotal = useMemo(() => customMaterialsTotal(customMaterials), [customMaterials]);
@@ -739,13 +642,12 @@ export function QuantityView(props: Props) {
           specialLoadInstances: instances,
           customMaterials,
           excludedMaterials,
-          materialOverrides,
           bill: {
             totalGhs: total,
             lines: [
               ...lines.map((line) => ({
                 name: line.catalogueName,
-                quantity: line.purchaseQuantity,
+                quantity: Math.max(1, Math.ceil(line.purchaseQuantity)),
                 unit: line.catalogueUnit,
                 priceGhs: line.unitPrice,
               })),
@@ -755,7 +657,7 @@ export function QuantityView(props: Props) {
         }),
       );
     } catch {}
-  }, [hydrated, templateId, projectType, props.templateCode, specLevel, spaces, overrides, instances, customMaterials, excludedMaterials, materialOverrides, lines, total]);
+  }, [hydrated, templateId, projectType, props.templateCode, specLevel, spaces, overrides, instances, customMaterials, excludedMaterials, lines, total]);
 
   /** What each configured load costs on its own, and how much of it has no price yet. */
   const loadCosts = useMemo(() => {
@@ -795,7 +697,6 @@ export function QuantityView(props: Props) {
       setOverrides(defaults.overrides);
       setInstances(defaults.instances);
       setExcludedMaterials([]);
-      setMaterialOverrides({});
       setOpenLoadId(null);
       setAdded("");
     }
@@ -815,7 +716,6 @@ export function QuantityView(props: Props) {
     setOverrides(defaults.overrides);
     setInstances(defaults.instances);
     setExcludedMaterials([]);
-    setMaterialOverrides({});
     setOpenLoadId(null);
     setAdded("");
   };
@@ -887,41 +787,6 @@ export function QuantityView(props: Props) {
     setAdded("");
   };
 
-  const setMaterialQuantityOrUnit = (
-    catalogueId: string,
-    patch: Partial<MaterialOverride>,
-    defaultQuantity: number,
-    defaultUnit: string,
-  ) => {
-    setMaterialOverrides((current) => {
-      const merged: MaterialOverride = { ...current[catalogueId], ...patch };
-      const nextQty = merged.quantity ?? defaultQuantity;
-      const nextUnit = merged.unit ?? defaultUnit;
-      if (nextQty === defaultQuantity && nextUnit === defaultUnit) {
-        if (!(catalogueId in current)) return current;
-        const { [catalogueId]: _dropped, ...rest } = current;
-        return rest;
-      }
-      return {
-        ...current,
-        [catalogueId]: {
-          ...(nextQty !== defaultQuantity ? { quantity: nextQty } : {}),
-          ...(nextUnit !== defaultUnit ? { unit: nextUnit } : {}),
-        },
-      };
-    });
-    setAdded("");
-  };
-
-  const resetMaterialOverride = (catalogueId: string) => {
-    setMaterialOverrides((current) => {
-      if (!(catalogueId in current)) return current;
-      const { [catalogueId]: _dropped, ...rest } = current;
-      return rest;
-    });
-    setAdded("");
-  };
-
   /** Applying is the only path from the form into the estimate. */
   const applyLoad = (next: SpecialLoadInstance) => {
     setInstances((current) =>
@@ -939,15 +804,14 @@ export function QuantityView(props: Props) {
    */
   const saveEstimateNow = async () => {
     const pricesNow = await loadPrices();
-    const { active: activeSaveLines } = partitionExcludedLines(
+    const { active: saveLines } = partitionExcludedLines(
       priceQuantities(result.materialQuantities, pricesNow, catalogueMap),
       excludedMaterials,
     );
-    const saveLines = applyMaterialOverrides(activeSaveLines, materialOverrides);
     const saveItems = [
       ...saveLines.map((line) => ({
         name: line.catalogueName,
-        quantity: line.purchaseQuantity,
+        quantity: Math.max(1, Math.ceil(line.purchaseQuantity)),
         unit: line.catalogueUnit,
         priceGhs: line.unitPrice,
       })),
@@ -985,7 +849,6 @@ export function QuantityView(props: Props) {
         specialLoadInstances: instances,
         customMaterials,
         excludedMaterials,
-        materialOverrides,
       },
     };
     const saved = existing ? updateSavedEstimate(existing.id, payload) : saveEstimate(payload);
@@ -1013,7 +876,7 @@ export function QuantityView(props: Props) {
       items: [
         ...lines.map((line) => ({
           name: line.catalogueName,
-          quantity: line.purchaseQuantity,
+          quantity: Math.max(1, Math.ceil(line.purchaseQuantity)),
           unit: line.catalogueUnit,
           priceGhs: line.unitPrice,
         })),
@@ -1418,10 +1281,8 @@ export function QuantityView(props: Props) {
             </thead>
             <tbody>
               {lines.map((line) => {
-                const baseLine = activeLines.find((entry) => entry.catalogueId === line.catalogueId);
-                const defaultQuantity = baseLine?.purchaseQuantity ?? line.purchaseQuantity;
-                const defaultUnit = baseLine?.catalogueUnit ?? line.catalogueUnit;
-                const measured = defaultUnit === "length" || defaultUnit === "m";
+                const measured = line.catalogueUnit === "length" || line.catalogueUnit === "m";
+                const orderUnit = line.catalogueUnit === "length" ? "lengths" : line.catalogueUnit;
                 return (
                   <tr key={line.catalogueId}>
                     <td>
@@ -1434,39 +1295,11 @@ export function QuantityView(props: Props) {
                             {line.origins.join(", ")}
                           </span>
                         ) : null}
-                        {line.overridden ? (
-                          <button
-                            type="button"
-                            className="quantities-reset-link"
-                            onClick={() => resetMaterialOverride(line.catalogueId)}
-                          >
-                            Reset
-                          </button>
-                        ) : null}
                       </div>
                     </td>
                     <td className="is-num">
-                      <MaterialQuantityUnitControl
-                        name={line.catalogueName}
-                        quantity={line.purchaseQuantity}
-                        unit={line.catalogueUnit}
-                        onQuantityChange={(next) =>
-                          setMaterialQuantityOrUnit(
-                            line.catalogueId,
-                            { quantity: next },
-                            defaultQuantity,
-                            defaultUnit,
-                          )
-                        }
-                        onUnitChange={(nextUnit) =>
-                          setMaterialQuantityOrUnit(
-                            line.catalogueId,
-                            { unit: nextUnit },
-                            defaultQuantity,
-                            defaultUnit,
-                          )
-                        }
-                      />
+                      {line.purchaseQuantity}
+                      <span className="quantities-unit">{unitLabel(line.catalogueUnit)}</span>
                     </td>
                     <td className="is-num is-muted">
                       {measured ? `${line.engineeringQuantity} m` : "—"}
@@ -1498,39 +1331,38 @@ export function QuantityView(props: Props) {
                       </div>
                     </td>
                     <td className="is-num">
-                      <MaterialQuantityUnitControl
-                        name={item.name}
-                        quantity={item.quantity}
-                        unit={item.unit}
-                        onQuantityChange={(next) => {
+                      <input
+                        className="quantities-inline-input"
+                        type="number"
+                        min={0.01}
+                        step="any"
+                        aria-label={`${item.name} quantity`}
+                        value={item.quantity}
+                        onChange={(event) => {
+                          const next = Number(event.target.value);
+                          if (!Number.isFinite(next) || next <= 0) return;
                           setCustomMaterials((current) =>
                             current.map((entry) => (entry.id === item.id ? { ...entry, quantity: next } : entry)),
                           );
                           setAdded("");
                         }}
-                        onUnitChange={(nextUnit) => {
-                          setCustomMaterials((current) =>
-                            current.map((entry) => (entry.id === item.id ? { ...entry, unit: nextUnit } : entry)),
-                          );
-                          setAdded("");
-                        }}
                       />
+                      <span className="quantities-unit">{unitLabel(item.unit)}</span>
                     </td>
                     <td className="is-num is-muted">—</td>
                     <td className="is-num">
-                      <NumberCell
+                      <input
                         className="quantities-inline-input"
-                        value={item.unitCostGhs}
+                        type="number"
                         min={0}
-                        step={0.01}
-                        ariaLabel={`${item.name} unit cost`}
-                        onCommit={(next) => {
+                        step="0.01"
+                        aria-label={`${item.name} unit cost`}
+                        value={item.unitCostGhs}
+                        onChange={(event) => {
+                          const next = Number(event.target.value);
+                          if (!Number.isFinite(next) || next < 0) return;
                           setCustomMaterials((current) =>
-                            current.map((entry) =>
-                              entry.id === item.id
-                                ? { ...entry, unitCostGhs: Math.round(next * 100) / 100 }
-                                : entry,
-                            ),
+                            current.map((entry) => (entry.id === item.id ? { ...entry, unitCostGhs: next } : entry)),
                           );
                           setAdded("");
                         }}
