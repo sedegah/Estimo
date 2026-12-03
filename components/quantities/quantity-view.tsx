@@ -858,6 +858,7 @@ export function QuantityView(props: Props) {
       if (existing) void pushUpdate(saved);
       else void pushCreate(saved);
     }
+    clearPlanDraft();
     return saved;
   };
 

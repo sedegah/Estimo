@@ -442,3 +442,30 @@ html[data-theme="dark"] .app-rail-link.is-active {
 html[data-theme="dark"] .app-rail-link.is-active .app-nav-icon {
   color: var(--yellow);
 }
+
+
+html[data-theme="dark"] :is(.catalogue-card-name, .catalogue-card-copy, .catalogue-card-brand) {
+  color: #e9effa !important;
+}
+
+html[data-theme="dark"] .catalogue-card-category {
+  color: #9db8da !important;
+}
+
+html[data-theme="dark"] .catalogue-card-price {
+  color: #ffffff !important;
+}
+
+html[data-theme="dark"] .project-tile-actions {
+  color: #9aa7bd !important;
+}
+
+html[data-theme="dark"] .saved-card-open {
+  background: #16345f !important;
+  border-color: #2b4a78 !important;
+  color: #e9effa !important;
+}
+
+html[data-theme="dark"] .saved-card-buttons .link-button {
+  color: #8ab4ff !important;
+}

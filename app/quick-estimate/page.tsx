@@ -485,6 +485,7 @@ function SetupContent() {
       quality,
     });
     void pushCreate(saved);
+    clearPlanDraft();
     setSaved(true);
   };
 
