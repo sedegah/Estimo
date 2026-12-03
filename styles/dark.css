@@ -469,3 +469,58 @@ html[data-theme="dark"] .saved-card-open {
 html[data-theme="dark"] .saved-card-buttons .link-button {
   color: #8ab4ff !important;
 }
+
+
+/* ── public home ─────────────────────────────────────────────────────────── */
+
+html[data-theme="dark"] .home-page {
+  background: #0a1a33;
+}
+
+html[data-theme="dark"] .mega-row {
+  border-color: #1f3a60 !important;
+}
+
+html[data-theme="dark"] .mega-row-title {
+  color: #f3f7ff !important;
+}
+
+html[data-theme="dark"] .mega-row-caption {
+  color: #9db8da !important;
+}
+
+html[data-theme="dark"] .mega-row-cta {
+  color: #8ab4ff !important;
+}
+
+html[data-theme="dark"] .mega-row-cta:hover {
+  color: #b7d2ff !important;
+}
+
+html[data-theme="dark"] .mega-heading {
+  color: #f3f7ff !important;
+}
+
+html[data-theme="dark"] .home-lead {
+  color: #c7d4e8 !important;
+}
+
+html[data-theme="dark"] .home-cta-outline {
+  background: transparent !important;
+  border-color: #2b4a78 !important;
+  color: #e9effa !important;
+}
+
+html[data-theme="dark"] .home-cta-outline:hover {
+  background: #16345f !important;
+}
+
+html[data-theme="dark"] .home-bottom-cta {
+  background: #102a52 !important;
+  border-color: #2b4a78 !important;
+  color: #e9effa !important;
+}
+
+html[data-theme="dark"] .home-bottom-note {
+  color: #9db8da !important;
+}
