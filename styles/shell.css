@@ -383,8 +383,7 @@
 .app-rail-footer {
   display: grid;
   gap: 10px;
-  padding-top: 12px;
-  border-top: 1px solid rgba(255, 255, 255, .12);
+  padding-top: 8px;
 }
 
 .app-rail-currency { width: 100%; }
