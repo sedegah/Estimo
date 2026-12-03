@@ -416,8 +416,7 @@
   display: grid;
   gap: 10px;
   margin-top: auto;
-  padding-top: 46px;
-  background: linear-gradient(to top, rgba(9, 21, 46, .96) 0%, rgba(9, 21, 46, .72) 48%, rgba(9, 21, 46, 0) 100%);
+  padding: 0 0 6px;
 }
 
 .app-rail-currency { width: 100%; }
