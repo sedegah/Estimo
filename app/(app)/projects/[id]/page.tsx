@@ -188,6 +188,7 @@ export default function ProjectPage() {
       spaces: quantities.spaces as SpaceInput[],
       overrides: quantities.overrides as PointOverride[] | undefined,
       specialLoadInstances: quantities.specialLoadInstances ?? [],
+      excludedMaterials: quantities.excludedMaterials,
       prices: livePrices ?? {},
     });
   }, [project, livePrices]);

@@ -346,6 +346,7 @@ export function liveEstimate(options: {
   specialLoads?: string[];
   specialLoadInstances?: SpecialLoadInstance[];
   overrides?: PointOverride[];
+  excludedMaterials?: string[];
 }): LiveEstimate {
   const template = templates.find((row) => row.template_id === options.templateId);
   const requested = options.overrides ?? [];
@@ -378,7 +379,9 @@ export function liveEstimate(options: {
     drawBoxPerM: params.drawbox_per_conduit_m,
   });
 
-  const lines = priceQuantities(result.materialQuantities, options.prices, catalogueMap);
+  const excluded = options.excludedMaterials?.length ? new Set(options.excludedMaterials) : null;
+  const allLines = priceQuantities(result.materialQuantities, options.prices, catalogueMap);
+  const lines = excluded ? allLines.filter((line) => !excluded.has(line.catalogueId)) : allLines;
   const total = Math.round(lines.reduce((sum, line) => sum + (line.amount ?? 0), 0) * 100) / 100;
 
   return { total, pricedCount: lines.filter((line) => line.unitPrice !== null).length, lines, result };
@@ -417,6 +420,7 @@ export function priceSavedEstimate(
       specialLoadInstances: hasExplicitLoads
         ? quantities.specialLoadInstances
         : priced?.instances,
+      excludedMaterials: quantities.excludedMaterials,
     }).total;
     return Math.round((baseTotal + customTotal) * 100) / 100;
   } catch {

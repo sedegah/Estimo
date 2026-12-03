@@ -284,6 +284,7 @@ export function QuantityView(props: Props) {
   const [added, setAdded] = useState("");
   const [instances, setInstances] = useState<SpecialLoadInstance[]>(openingDefaults.instances);
   const [openLoadId, setOpenLoadId] = useState<string | null>(null);
+  const [excludedMaterials, setExcludedMaterials] = useState<string[]>([]);
   const [customMaterials, setCustomMaterials] = useState<CustomMaterial[]>([]);
   const [customName, setCustomName] = useState("");
   const [customQty, setCustomQty] = useState("1");
@@ -355,6 +356,7 @@ export function QuantityView(props: Props) {
         loads?: string[];
         specialLoadInstances?: unknown[];
         customMaterials?: unknown[];
+        excludedMaterials?: unknown[];
       };
       if (draft.templateId && props.spacesByTemplate[draft.templateId] && Array.isArray(draft.spaces)) {
         const restoredTemplate = props.templates.find((entry) => entry.id === draft.templateId);
@@ -366,6 +368,11 @@ export function QuantityView(props: Props) {
         setSpecLevel(draft.specLevel ?? "standard");
         setSpaces(draftSpaces);
         setCustomMaterials(parseCustomMaterials(draft.customMaterials));
+        setExcludedMaterials(
+          Array.isArray(draft.excludedMaterials)
+            ? draft.excludedMaterials.filter((id): id is string => typeof id === "string" && id.length > 0)
+            : [],
+        );
         // new drafts carry whole instances; older ones only carried load keys
         const stored = dedupeLoads(parseSpecialLoadInstances(draft.specialLoadInstances));
         const defaults = defaultPlanAdditions({
@@ -591,9 +598,18 @@ export function QuantityView(props: Props) {
   }, [acPointTotal, hasAcLoad]);
 
   const catalogueMap = useMemo(() => new Map(Object.entries(props.catalogue)), [props.catalogue]);
-  const lines = useMemo(
+  const allLines = useMemo(
     () => priceQuantities(result.materialQuantities, livePrices, catalogueMap),
     [result.materialQuantities, livePrices, catalogueMap],
+  );
+  const excludedSet = useMemo(() => new Set(excludedMaterials), [excludedMaterials]);
+  const lines = useMemo(
+    () => allLines.filter((line) => !excludedSet.has(line.catalogueId)),
+    [allLines, excludedSet],
+  );
+  const removedLines = useMemo(
+    () => allLines.filter((line) => excludedSet.has(line.catalogueId)),
+    [allLines, excludedSet],
   );
 
   const customTotal = useMemo(() => customMaterialsTotal(customMaterials), [customMaterials]);
@@ -632,6 +648,7 @@ export function QuantityView(props: Props) {
           overrides,
           specialLoadInstances: instances,
           customMaterials,
+          excludedMaterials,
           bill: {
             totalGhs: total,
             lines: [
@@ -647,7 +664,7 @@ export function QuantityView(props: Props) {
         }),
       );
     } catch {}
-  }, [hydrated, templateId, projectType, props.templateCode, specLevel, spaces, overrides, instances, customMaterials, lines, total]);
+  }, [hydrated, templateId, projectType, props.templateCode, specLevel, spaces, overrides, instances, customMaterials, excludedMaterials, lines, total]);
 
   /** What each configured load costs on its own, and how much of it has no price yet. */
   const loadCosts = useMemo(() => {
@@ -686,6 +703,7 @@ export function QuantityView(props: Props) {
       setSpaces(nextSpaces);
       setOverrides(defaults.overrides);
       setInstances(defaults.instances);
+      setExcludedMaterials([]);
       setOpenLoadId(null);
       setAdded("");
     }
@@ -704,6 +722,7 @@ export function QuantityView(props: Props) {
     setSpaces(nextSpaces);
     setOverrides(defaults.overrides);
     setInstances(defaults.instances);
+    setExcludedMaterials([]);
     setOpenLoadId(null);
     setAdded("");
   };
@@ -760,6 +779,21 @@ export function QuantityView(props: Props) {
     setAdded("");
   };
 
+  const removeMaterial = (catalogueId: string) => {
+    setExcludedMaterials((current) => (current.includes(catalogueId) ? current : [...current, catalogueId]));
+    setAdded("");
+  };
+
+  const restoreMaterial = (catalogueId: string) => {
+    setExcludedMaterials((current) => current.filter((id) => id !== catalogueId));
+    setAdded("");
+  };
+
+  const restoreAllMaterials = () => {
+    setExcludedMaterials([]);
+    setAdded("");
+  };
+
   /** Applying is the only path from the form into the estimate. */
   const applyLoad = (next: SpecialLoadInstance) => {
     setInstances((current) =>
@@ -777,7 +811,9 @@ export function QuantityView(props: Props) {
    */
   const saveEstimateNow = async () => {
     const pricesNow = await loadPrices();
-    const saveLines = priceQuantities(result.materialQuantities, pricesNow, catalogueMap);
+    const saveLines = priceQuantities(result.materialQuantities, pricesNow, catalogueMap).filter(
+      (line) => !excludedSet.has(line.catalogueId),
+    );
     const saveItems = [
       ...saveLines.map((line) => ({
         name: line.catalogueName,
@@ -818,6 +854,7 @@ export function QuantityView(props: Props) {
         specialLoads: instances.map((instance) => instance.load_key),
         specialLoadInstances: instances,
         customMaterials,
+        excludedMaterials,
       },
     };
     const saved = existing ? updateSavedEstimate(existing.id, payload) : saveEstimate(payload);
@@ -1245,6 +1282,7 @@ export function QuantityView(props: Props) {
                 <th className="is-num">Engineering</th>
                 <th className="is-num">Unit price</th>
                 <th className="is-num">Amount</th>
+                <th className="is-actions" aria-label="Remove" />
               </tr>
             </thead>
             <tbody>
@@ -1274,6 +1312,17 @@ export function QuantityView(props: Props) {
                     </td>
                     <td className="is-num">{line.unitPrice === null ? "Pending" : money(line.unitPrice)}</td>
                     <td className="is-num">{line.amount === null ? "—" : money(line.amount)}</td>
+                    <td className="is-actions">
+                      <button
+                        type="button"
+                        className="quantities-icon-btn is-danger"
+                        aria-label={`Remove ${line.catalogueName}`}
+                        title={`Remove ${line.catalogueName}`}
+                        onClick={() => removeMaterial(line.catalogueId)}
+                      >
+                        ×
+                      </button>
+                    </td>
                   </tr>
                 );
               })}
@@ -1285,17 +1334,6 @@ export function QuantityView(props: Props) {
                       <div className="quantities-material">
                         <span>{item.name}</span>
                         <span className="quantities-confidence is-custom">custom</span>
-                        <button
-                          type="button"
-                          className="quantities-icon-btn is-danger"
-                          aria-label={`Remove ${item.name}`}
-                          onClick={() => {
-                            setCustomMaterials((current) => current.filter((entry) => entry.id !== item.id));
-                            setAdded("");
-                          }}
-                        >
-                          ×
-                        </button>
                       </div>
                     </td>
                     <td className="is-num">
@@ -1337,12 +1375,60 @@ export function QuantityView(props: Props) {
                       />
                     </td>
                     <td className="is-num">{money(amount)}</td>
+                    <td className="is-actions">
+                      <button
+                        type="button"
+                        className="quantities-icon-btn is-danger"
+                        aria-label={`Remove ${item.name}`}
+                        title={`Remove ${item.name}`}
+                        onClick={() => {
+                          setCustomMaterials((current) => current.filter((entry) => entry.id !== item.id));
+                          setAdded("");
+                        }}
+                      >
+                        ×
+                      </button>
+                    </td>
                   </tr>
                 );
               })}
+              {lines.length === 0 && customMaterials.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="is-muted">
+                    No materials in this list. Restore a removed material below or add a custom material.
+                  </td>
+                </tr>
+              ) : null}
             </tbody>
           </table>
         </div>
+
+        {removedLines.length ? (
+          <div className="quantities-removed">
+            <span>Removed from list:</span>
+            <div className="quantities-removed-list">
+              {removedLines.map((line) => (
+                <button
+                  key={line.catalogueId}
+                  type="button"
+                  className="quantities-removed-chip"
+                  onClick={() => restoreMaterial(line.catalogueId)}
+                >
+                  + {line.catalogueName}
+                </button>
+              ))}
+              {removedLines.length > 1 ? (
+                <button
+                  type="button"
+                  className="quantities-removed-reset"
+                  onClick={restoreAllMaterials}
+                >
+                  Restore all
+                </button>
+              ) : null}
+            </div>
+          </div>
+        ) : null}
 
         <form
           className="quantities-custom-form"

@@ -65,6 +65,8 @@ export type SavedQuantities = {
   specialLoadInstances?: SpecialLoadInstance[];
   /** Customer-added materials that are not in the built-in catalogue. */
   customMaterials?: CustomMaterial[];
+  /** Catalogue material IDs removed by the user from the itemized Materials table. */
+  excludedMaterials?: string[];
 };
 
 export type SavedEstimate = {

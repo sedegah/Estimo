@@ -119,6 +119,7 @@ function SetupContent() {
     overrides: PointOverride[];
     instances: SpecialLoadInstance[];
     customMaterials: CustomMaterial[];
+    excludedMaterials: string[];
     bill: { totalGhs: number; lines: { name: string; quantity: number; unit: string; priceGhs: number | null }[] } | null;
   } | null>(null);
 
@@ -179,6 +180,7 @@ function SetupContent() {
           overrides?: PointOverride[];
           specialLoadInstances?: unknown[];
           customMaterials?: unknown[];
+          excludedMaterials?: unknown[];
           bill?: { totalGhs?: number; lines?: unknown[] };
         };
         if (!Array.isArray(draft.spaces)) {
@@ -234,6 +236,9 @@ function SetupContent() {
           overrides: draft.overrides ?? [],
           instances: parseSpecialLoadInstances(draft.specialLoadInstances),
           customMaterials: parseCustomMaterials(draft.customMaterials),
+          excludedMaterials: Array.isArray(draft.excludedMaterials)
+            ? draft.excludedMaterials.filter((id): id is string => typeof id === "string" && id.length > 0)
+            : [],
           bill,
         });
       } catch {
@@ -309,8 +314,9 @@ function SetupContent() {
         prices: (prices ?? {}) as Parameters<typeof liveEstimate>[0]["prices"],
         overrides: planOverrides,
         specialLoadInstances: instances,
+        excludedMaterials: carried?.excludedMaterials,
       }),
-    [planTemplateId, specLevel, planSpaces, prices, planOverrides, instances],
+    [planTemplateId, specLevel, planSpaces, prices, planOverrides, instances, carried?.excludedMaterials],
   );
 
   /**
@@ -359,6 +365,7 @@ function SetupContent() {
           overrides: planOverrides,
           specialLoadInstances: instances,
           customMaterials,
+          excludedMaterials: carried?.excludedMaterials ?? [],
         }),
       );
     } catch {}
@@ -452,6 +459,7 @@ function SetupContent() {
           overrides: carried.overrides,
           specialLoadInstances: carried.instances,
           customMaterials: carried.customMaterials,
+          excludedMaterials: carried.excludedMaterials,
         }),
       );
     } catch {}
