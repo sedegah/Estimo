@@ -256,7 +256,7 @@
 /* phones: the floor plan is a desktop illustration — the copy carries the hero */
 @media (max-width: 820px) {
   .home-plan { display: none; }
-  .home-hero { padding-top: 122px; padding-bottom: 54px; }
+  .home-hero { padding-top: 132px; padding-bottom: 54px; }
   .home-hero-inner { gap: 0; }
   .home-copy { flex: 1 1 100%; max-width: none; }
   .home-eyebrow { font-size: 12.5px; letter-spacing: .12em; margin-bottom: 16px; }

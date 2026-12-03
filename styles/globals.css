@@ -389,17 +389,45 @@ html::-webkit-scrollbar, body::-webkit-scrollbar { width: 0; height: 0; }
 
 /* phones: brand and account on the first row, the links on their own row */
 @media (max-width: 820px) {
-  .topbar-inner { flex-wrap: wrap; row-gap: 2px; padding: 10px 0 8px; min-height: 0; }
+  .topbar-inner { flex-wrap: wrap; row-gap: 0; padding: 10px 0 8px; min-height: 0; }
   .brand { order: 1; }
-  .brand img { height: 22px; }
-  .topbar-auth { order: 2; margin-left: auto; padding-left: 0; gap: 8px; }
+  .brand img { height: 22px !important; width: auto !important; }
+  .topbar-auth { order: 2; margin-left: auto; padding-left: 0; gap: 7px; }
   .topbar-auth::before { display: none; }
-  .nav { order: 3; width: 100%; margin-left: 0; gap: 20px; padding-top: 6px; font-size: 13px; }
-  .nav a { padding: 5px 0; }
+  .currency-select {
+    height: 32px;
+    max-width: 118px;
+    padding: 0 24px 0 9px;
+    border-radius: 8px;
+    font-size: 12px;
+    background-position: right 8px center;
+  }
+  .nav-dashboard,
+  .nav-signin {
+    height: 32px;
+    padding: 0 11px;
+    border-radius: 8px;
+    font-size: 12px;
+  }
+  .nav {
+    order: 3;
+    width: 100%;
+    margin-left: 0;
+    margin-top: 8px;
+    padding-top: 6px;
+    border-top: 1px solid rgba(255, 255, 255, .1);
+    gap: 18px;
+    font-size: 13px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .nav::-webkit-scrollbar { display: none; }
+  .nav a { padding: 5px 0; white-space: nowrap; }
 }
 
 @media (max-width: 420px) {
-  .nav { gap: 16px; font-size: 12.5px; }
+  .currency-select { max-width: 102px; }
+  .nav { gap: 15px; font-size: 12.5px; }
 }
 
 /* ── header currency picker ─────────────────────────────────────────────── */

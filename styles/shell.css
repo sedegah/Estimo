@@ -328,7 +328,7 @@
     width: 100%;
   }
   .app-rail-brand { padding: 0; }
-  .app-rail-brand img { height: 22px; }
+  .app-rail-brand img { height: 22px !important; width: auto !important; }
   .app-rail-brand small { display: none; }
   .app-new { min-height: 36px; padding: 0 12px; font-size: 13px; border-radius: 8px; }
   .app-rail-photo,
@@ -353,13 +353,15 @@
     display: grid;
     justify-items: center;
     gap: 3px;
-    padding: 7px 2px 5px;
+    min-height: 46px;
+    padding: 6px 2px 5px;
     border-radius: 10px;
     color: #6b7684;
     font-size: 10.5px;
     font-weight: 600;
     line-height: 1.1;
     text-align: center;
+    -webkit-tap-highlight-color: transparent;
   }
   .app-rail-link.is-active { background: transparent; color: var(--navy); }
   .app-rail-link.is-active .app-nav-icon { color: var(--yellow); }
@@ -369,15 +371,23 @@
   .app-nav-label { display: none; }
   .app-nav-short { display: block; }
 
-  .app-topbar { position: static; padding: 10px 16px; }
+  .app-topbar { position: static; padding: 10px 16px; gap: 10px; }
   .app-content { padding: 20px 16px 92px; }
 }
 
 @media (max-width: 640px) {
   .app-grid { grid-template-columns: minmax(0, 1fr); }
   .settings-row, .settings-row.two { grid-template-columns: minmax(0, 1fr); }
+  .app-topbar { padding: 10px 14px; gap: 8px; }
+  .app-topbar-actions { gap: 8px; }
+  .app-bell { width: 36px; height: 36px; }
+  .app-search-trigger { height: 36px; padding: 0 10px; font-size: 13px; }
   .app-search-trigger kbd { display: none; }
+  .app-user { height: 36px; padding: 0 8px 0 3px; gap: 5px; }
   .app-user-name { display: none; }
+  .app-search-overlay { padding: 12px; }
+  .app-search-dialog { max-height: calc(100dvh - 24px); border-radius: 14px; }
+  .app-search-foot { display: none; }
 }
 
 .app-rail-footer {
