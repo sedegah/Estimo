@@ -17,8 +17,10 @@ export function ClerkHeaderAuth() {
         <Link className="nav-signin" href="/signin">Sign in</Link>
       </Show>
       <Show when="signed-in">
-        <Link className="nav-signin" href="/dashboard">Dashboard</Link>
-        <UserButton />
+        <Link className="nav-dashboard" href="/dashboard">Dashboard</Link>
+        <span className="nav-avatar">
+          <UserButton />
+        </span>
       </Show>
     </>
   );

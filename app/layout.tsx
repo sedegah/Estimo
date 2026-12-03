@@ -9,6 +9,7 @@ import "../styles/auth.css";
 import "../styles/shell.css";
 import "../styles/dashboard.css";
 import "../styles/new-estimate.css";
+import "../styles/settings.css";
 import "../styles/brand.css";
 import "../styles/footer.css";
 import "../styles/legal.css";

@@ -29,10 +29,11 @@ export function SiteHeader({ signedIn = false }: { signedIn?: boolean }) {
               keep the explicit Home item */}
           {signedIn ? <Link className={isActive("/") ? "is-active" : ""} href="/">Home</Link> : null}
           <Link className={isActive("/catalogue") ? "is-active" : ""} href="/catalogue">Catalogue</Link>
+          {!signedIn ? <Link className={isActive("/saved") ? "is-active" : ""} href="/saved">Saved estimates</Link> : null}
         </nav>
         <div className="topbar-auth">
-          <HeaderAuth signedIn={signedIn} />
           <HeaderTools />
+          <HeaderAuth signedIn={signedIn} />
         </div>
       </div>
     </header>

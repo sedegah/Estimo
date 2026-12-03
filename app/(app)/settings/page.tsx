@@ -1,111 +1,348 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { AppIcon } from "@/components/ui/app-icon";
+import { useCurrency } from "@/components/currency/currency-provider";
 import { SignOutButton } from "@/components/auth/sign-out-button";
 import { clerkEnabled } from "@/lib/env";
-import { readPreferences, savePreferences, type Preferences } from "@/lib/storage/preferences";
+import type { CurrencyCode } from "@/lib/currency";
+import {
+  DEFAULT_PREFERENCES,
+  readPreferences,
+  savePreferences,
+  type Preferences,
+} from "@/lib/storage/preferences";
 
-type AccountType = "homeowner" | "professional";
+const DB_LOCATIONS = ["Corridor (near entry)", "Living area", "Kitchen", "Outside / service wall"];
+const DB_WAYS = ["6 way", "8 way", "12 way", "18 way", "24 way"];
+const DB_STEPS = ["4 ways (8, 12, 16, 20, …)", "6 ways (8, 14, 20, …)", "No step"];
+const DATE_FORMATS = ["DD/MM/YYYY", "MM/DD/YYYY", "YYYY-MM-DD"];
 
 export default function SettingsPage() {
-  const [accountType, setAccountType] = useState<AccountType>("homeowner");
-  const [preferences, setPreferences] = useState<Preferences>({ currency: "GHS", unit: "metric" });
+  const { currency, setCurrency } = useCurrency();
+  const [prefs, setPrefs] = useState<Preferences>(DEFAULT_PREFERENCES);
+  const [draftCurrency, setDraftCurrency] = useState<CurrencyCode>("GHS");
   const [saved, setSaved] = useState(false);
+  const logoInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    setPreferences(readPreferences());
-  }, []);
+    const stored = readPreferences();
+    setPrefs(stored);
+    setDraftCurrency(currency);
+  }, [currency]);
+
+  const update = <K extends keyof Preferences>(key: K, value: Preferences[K]) =>
+    setPrefs((current) => ({ ...current, [key]: value }));
+
+  const updateNotification = (key: keyof Preferences["notifications"], value: boolean) =>
+    setPrefs((current) => ({
+      ...current,
+      notifications: { ...current.notifications, [key]: value },
+    }));
 
   const save = () => {
-    savePreferences(preferences);
+    savePreferences({ ...prefs, currency: draftCurrency });
+    setCurrency(draftCurrency);
     setSaved(true);
     window.setTimeout(() => setSaved(false), 2500);
   };
 
+  const reset = () => {
+    setPrefs(DEFAULT_PREFERENCES);
+    setDraftCurrency("GHS");
+    setSaved(false);
+  };
+
+  const uploadLogo = (file: File | undefined) => {
+    if (!file) return;
+    if (file.size > 250_000) {
+      window.alert("Please choose an image under 250 KB.");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => update("companyLogo", typeof reader.result === "string" ? reader.result : "");
+    reader.readAsDataURL(file);
+  };
+
   return (
-    <>
-      <header className="app-head">
+    <div className="set-page">
+      <header className="set-head">
         <div>
-          <p className="app-eyebrow">Your account</p>
-          <h1 className="app-title">Settings</h1>
-          <p className="app-sub">
-            {clerkEnabled
-              ? "Profile, password and sign-in are managed securely by Clerk. These defaults stay on this device."
-              : "Estimate defaults are stored in this browser."}
-          </p>
+          <p className="set-eyebrow">Your account</p>
+          <h1>Settings</h1>
+          <p>Manage your company details, estimate defaults and account preferences.</p>
+          <span className="set-bar" aria-hidden="true" />
         </div>
-        <div className="settings-actions">
-          {clerkEnabled ? <SignOutButton className="btn-outline" /> : null}
-          <button className="btn-amber" type="button" onClick={save}>
-            {saved ? "Saved" : "Save changes"}
+        <div className="set-head-actions">
+          {clerkEnabled ? <SignOutButton className="set-btn set-btn-quiet" /> : null}
+          <button className="set-btn set-btn-gold" type="button" onClick={save}>
+            {saved ? "Saved" : "Save Changes"}
           </button>
         </div>
       </header>
 
-      <div className="settings-grid">
-        <section className="panel">
-          <h2 className="panel-title">Profile</h2>
-          <p className="settings-note" style={{ marginTop: 0 }}>
-            {clerkEnabled
-              ? "Name, email, password and Google sign-in are handled by Clerk. Use the account button in the header to manage them."
-              : "Authentication is not configured on this build. Guests can estimate and save locally."}
-          </p>
-        </section>
-
-        <section className="panel">
-          <h2 className="panel-title">Account type</h2>
-          <div className="settings-radios">
-            <label>
-              <input
-                type="radio"
-                name="account-type"
-                checked={accountType === "homeowner"}
-                onChange={() => setAccountType("homeowner")}
-              />
-              Homeowner
-            </label>
-            <label>
-              <input
-                type="radio"
-                name="account-type"
-                checked={accountType === "professional"}
-                onChange={() => setAccountType("professional")}
-              />
-              Professional
-            </label>
-          </div>
-          <p className="settings-note">Used to label your workspace. It never affects estimate maths.</p>
-        </section>
-
-        <section className="panel">
-          <h2 className="panel-title">Estimate defaults</h2>
-          <div className="settings-row two">
-            <div className="settings-field">
-              <label htmlFor="settings-currency">Currency</label>
-              <select
-                id="settings-currency"
-                value={preferences.currency}
-                onChange={(event) => setPreferences({ ...preferences, currency: event.target.value as Preferences["currency"] })}
-              >
-                <option value="GHS">Ghana cedi (GH₵)</option>
-                <option value="USD">US dollar ($)</option>
-              </select>
+      <div className="set-grid">
+        <div className="set-col">
+          <section className="set-card">
+            <h2>
+              <AppIcon name="office" size={18} /> Company Profile
+            </h2>
+            <p className="set-note">Your business details appear on estimates and PDF reports.</p>
+            <div className="set-company">
+              <div className="set-logo">
+                {prefs.companyLogo ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={prefs.companyLogo} alt="Company logo" />
+                ) : (
+                  <span>
+                    <AppIcon name="bolt" size={26} />
+                    <small>Your logo</small>
+                  </span>
+                )}
+                <button type="button" onClick={() => logoInput.current?.click()}>
+                  {prefs.companyLogo ? "Change" : "Upload"}
+                </button>
+                <input
+                  ref={logoInput}
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  hidden
+                  onChange={(event) => uploadLogo(event.target.files?.[0])}
+                />
+                {prefs.companyLogo ? (
+                  <button type="button" className="set-logo-remove" onClick={() => update("companyLogo", "")}>
+                    Remove
+                  </button>
+                ) : null}
+              </div>
+              <div className="set-fields">
+                <label className="set-field">
+                  <span>
+                    Company Name <em>*</em>
+                  </span>
+                  <input
+                    value={prefs.companyName}
+                    onChange={(event) => update("companyName", event.target.value)}
+                    placeholder="e.g. Elistra Electric Ltd"
+                  />
+                </label>
+                <div className="set-field-row">
+                  <label className="set-field">
+                    <span>Phone</span>
+                    <input
+                      value={prefs.companyPhone}
+                      onChange={(event) => update("companyPhone", event.target.value)}
+                      placeholder="+233 …"
+                    />
+                  </label>
+                  <label className="set-field">
+                    <span>Email</span>
+                    <input
+                      type="email"
+                      value={prefs.companyEmail}
+                      onChange={(event) => update("companyEmail", event.target.value)}
+                      placeholder="you@company.com"
+                    />
+                  </label>
+                </div>
+              </div>
             </div>
-            <div className="settings-field">
-              <label htmlFor="settings-unit">Unit</label>
-              <select
-                id="settings-unit"
-                value={preferences.unit}
-                onChange={(event) => setPreferences({ ...preferences, unit: event.target.value as Preferences["unit"] })}
-              >
-                <option value="metric">Metric (m, mm)</option>
-                <option value="imperial">Imperial (ft, in)</option>
-              </select>
+          </section>
+
+          <section className="set-card">
+            <h2>
+              <AppIcon name="list" size={18} /> Distribution Board Defaults
+            </h2>
+            <p className="set-note">Define default settings for distribution boards and circuiting.</p>
+            <div className="set-field-grid">
+              <label className="set-field">
+                <span>Default DB Location</span>
+                <select value={prefs.dbLocation} onChange={(event) => update("dbLocation", event.target.value)}>
+                  {DB_LOCATIONS.map((option) => (
+                    <option key={option} value={option}>
+                      {option}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="set-field">
+                <span>DB Mounting</span>
+                <select
+                  value={prefs.dbMounting}
+                  onChange={(event) => update("dbMounting", event.target.value as Preferences["dbMounting"])}
+                >
+                  <option value="flush">Flush</option>
+                  <option value="surface">Surface</option>
+                </select>
+              </label>
+              <label className="set-field">
+                <span>Typical DB Way (Single Floor)</span>
+                <select value={prefs.dbWay} onChange={(event) => update("dbWay", event.target.value)}>
+                  {DB_WAYS.map((option) => (
+                    <option key={option} value={option}>
+                      {option}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="set-field">
+                <span>DB Way Step (larger projects)</span>
+                <select value={prefs.dbWayStep} onChange={(event) => update("dbWayStep", event.target.value)}>
+                  {DB_STEPS.map((option) => (
+                    <option key={option} value={option}>
+                      {option}
+                    </option>
+                  ))}
+                </select>
+              </label>
             </div>
+          </section>
+
+          <section className="set-card">
+            <h2>
+              <AppIcon name="gear" size={18} /> Account Preferences
+            </h2>
+            <p className="set-note">Personalise your ESTIMO experience.</p>
+            <div className="set-field-grid">
+              <label className="set-field">
+                <span>Language</span>
+                <select value={prefs.language} onChange={(event) => update("language", event.target.value)}>
+                  <option>English</option>
+                </select>
+              </label>
+              <div className="set-field">
+                <span>Appearance</span>
+                <div className="set-segment" role="group" aria-label="Appearance">
+                  <button
+                    type="button"
+                    className={prefs.appearance === "light" ? "is-on" : ""}
+                    onClick={() => update("appearance", "light")}
+                  >
+                    ☀ Light
+                  </button>
+                  <button type="button" disabled title="Dark theme is not shipped yet">
+                    ☾ Dark
+                  </button>
+                  <button type="button" disabled title="System theme is not shipped yet">
+                    ▭ System
+                  </button>
+                </div>
+                <small className="set-hint">Light is the only theme shipped so far.</small>
+              </div>
+              <label className="set-field">
+                <span>Date Format</span>
+                <select value={prefs.dateFormat} onChange={(event) => update("dateFormat", event.target.value)}>
+                  {DATE_FORMATS.map((option) => (
+                    <option key={option} value={option}>
+                      {option}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+          </section>
+        </div>
+
+        <div className="set-col">
+          <section className="set-card">
+            <h2>
+              <AppIcon name="coins" size={18} /> Estimate Defaults
+            </h2>
+            <p className="set-note">Set your default options for new estimates.</p>
+            <div className="set-field-grid one">
+              <label className="set-field">
+                <span>
+                  <AppIcon name="coins" size={15} /> Currency
+                </span>
+                <select value={draftCurrency} onChange={(event) => setDraftCurrency(event.target.value as CurrencyCode)}>
+                  <option value="GHS">GHS — Ghana Cedis</option>
+                  <option value="USD">USD — US Dollar</option>
+                  <option value="GBP">GBP — Pound Sterling</option>
+                  <option value="EUR">EUR — Euro</option>
+                </select>
+              </label>
+              <label className="set-field">
+                <span>
+                  <AppIcon name="folder" size={15} /> Waste Allowance (Materials)
+                </span>
+                <div className="set-suffix">
+                  <input
+                    type="number"
+                    min={0}
+                    max={30}
+                    step={0.5}
+                    value={prefs.wasteAllowance}
+                    onChange={(event) => update("wasteAllowance", Number(event.target.value))}
+                  />
+                  <b>%</b>
+                </div>
+              </label>
+              <label className="set-field">
+                <span>
+                  <AppIcon name="list" size={15} /> Standard Specification
+                </span>
+                <select
+                  value={prefs.defaultSpec}
+                  onChange={(event) => update("defaultSpec", event.target.value as Preferences["defaultSpec"])}
+                >
+                  <option value="economy">Economy</option>
+                  <option value="standard">Standard</option>
+                  <option value="premium">Premium</option>
+                </select>
+              </label>
+            </div>
+          </section>
+
+          <section className="set-card">
+            <h2>
+              <AppIcon name="bell" size={18} /> Notifications
+            </h2>
+            <p className="set-note">Choose what you want to be notified about.</p>
+            <div className="set-toggles">
+              {(
+                [
+                  ["priceUpdates", "Price updates", "Market and catalogue price changes"],
+                  ["estimateActivity", "Estimate activity", "Saved, shared or exported estimates"],
+                  ["productUpdates", "Product and feature updates", "New tools and improvements"],
+                ] as const
+              ).map(([key, label, note]) => (
+                <label className="set-toggle" key={key}>
+                  <span>
+                    <b>{label}</b>
+                    <small>{note}</small>
+                  </span>
+                  <input
+                    type="checkbox"
+                    checked={prefs.notifications[key]}
+                    onChange={(event) => updateNotification(key, event.target.checked)}
+                    aria-label={label}
+                  />
+                </label>
+              ))}
+            </div>
+          </section>
+
+          <section className="set-about">
+            <AppIcon name="help" size={20} />
+            <div>
+              <h3>About These Settings</h3>
+              <p>
+                These defaults are stored on this device and applied to new estimates. You can still
+                adjust them for any specific project while estimating.
+              </p>
+            </div>
+          </section>
+
+          <div className="set-footer-actions">
+            <button className="set-btn set-btn-quiet" type="button" onClick={reset}>
+              Reset to Defaults
+            </button>
+            <button className="set-btn set-btn-gold" type="button" onClick={save}>
+              {saved ? "Saved" : "Save Changes"}
+            </button>
           </div>
-          <p className="settings-note">Defaults apply to new estimates; existing estimates keep their own values.</p>
-        </section>
+        </div>
       </div>
-    </>
+    </div>
   );
 }
