@@ -163,6 +163,11 @@
   min-width: 0;
 }
 
+.dash-resume .dash-muted {
+  font-size: 11px;
+  line-height: 1.35;
+}
+
 .dash-resume-body strong {
   color: var(--navy);
   font-size: 15.5px;

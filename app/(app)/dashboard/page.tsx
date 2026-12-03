@@ -5,9 +5,18 @@ import { useEffect, useMemo, useState } from "react";
 import { DashboardHero } from "@/components/dashboard/dashboard-hero";
 import { AppIcon, type AppIconName } from "@/components/ui/app-icon";
 import { CATALOGUE_MATERIALS } from "@/lib/data/catalogue";
-import { computeEstimate, projectType, totalSpaces } from "@/lib/estimate-model";
+import { projectType, totalSpaces } from "@/lib/estimate-model";
 import { estimateType, isEstimated, statusLabel } from "@/lib/estimates-view";
-import { fetchLivePrices, priceSavedEstimate } from "@/lib/estimate-live";
+import {
+  PROJECT_TYPE_FOR_CODE,
+  TEMPLATE_FOR_CODE,
+  defaultPlanAdditions,
+  fetchLivePrices,
+  liveEstimate,
+  priceSavedEstimate,
+  spacesFromCounts,
+  specLevelForQuality,
+} from "@/lib/estimate-live";
 import { formatDate, formatDateTime, formatGhs, formatGhsOrNull } from "@/lib/format";
 import type { PriceEntry } from "@/lib/quantity-engine/catalogue";
 import { DRAFT_EVENT, readDraft, type EstimateDraft } from "@/lib/storage/draft";
@@ -107,7 +116,31 @@ export default function DashboardPage() {
   }, [projects, liveTotals]);
 
   const recent = projects.slice(0, MAX_ROWS);
-  const draftTotal = draft ? computeEstimate(draft.template, draft.counts, draft.quality) : 0;
+  // The resume card must show the same money the simple estimate opens at: build the
+  // plan the way that screen does (counters -> spaces -> default loads/overrides) and price it.
+  const draftTotal = useMemo(() => {
+    if (!draft || !prices) return null;
+    const templateId = TEMPLATE_FOR_CODE[draft.template];
+    if (!templateId) return null;
+    try {
+      const draftSpaces = spacesFromCounts(templateId, draft.counts);
+      const defaults = defaultPlanAdditions({
+        projectType: PROJECT_TYPE_FOR_CODE[draft.template],
+        templateId,
+        spaces: draftSpaces,
+      });
+      return liveEstimate({
+        templateId,
+        specLevel: specLevelForQuality(draft.quality),
+        spaces: draftSpaces,
+        prices,
+        overrides: defaults.overrides,
+        specialLoadInstances: defaults.instances,
+      }).total;
+    } catch {
+      return null;
+    }
+  }, [draft, prices]);
   const chartMax = Math.max(1, ...months.map((month) => month.count));
 
   const stats: { label: string; value: string; icon: AppIconName; gold?: boolean }[] = [
@@ -147,7 +180,7 @@ export default function DashboardPage() {
               {totalSpaces(draft.counts)} spaces · updated {formatDateTime(draft.updatedAt)}
             </span>
           </div>
-          <span className="dash-resume-total">{formatGhs(draftTotal, 0)}</span>
+          <span className="dash-resume-total">{draftTotal != null ? formatGhs(draftTotal, 2) : "—"}</span>
           <Link className="dash-btn" href={`/quick-estimate?template=${draft.template}`}>
             Continue
           </Link>
