@@ -8,7 +8,7 @@ import { CATALOGUE_MATERIALS } from "@/lib/data/catalogue";
 import { computeEstimate, projectType, totalSpaces } from "@/lib/estimate-model";
 import { estimateType, isEstimated, statusLabel } from "@/lib/estimates-view";
 import { fetchLivePrices, priceSavedEstimate } from "@/lib/estimate-live";
-import { formatDateTime, formatGhs, formatGhsOrNull } from "@/lib/format";
+import { formatDate, formatDateTime, formatGhs, formatGhsOrNull } from "@/lib/format";
 import type { PriceEntry } from "@/lib/quantity-engine/catalogue";
 import { DRAFT_EVENT, readDraft, type EstimateDraft } from "@/lib/storage/draft";
 import { SAVED_EVENT, listSavedEstimates } from "@/lib/storage/saved-estimates";
@@ -217,7 +217,7 @@ export default function DashboardPage() {
                           </Link>
                         </td>
                         <td>{estimateType(project)}</td>
-                        <td>{formatDateTime(project.updatedAt ?? project.createdAt)}</td>
+                        <td title={formatDateTime(project.updatedAt ?? project.createdAt)}>\n                          {formatDate(project.updatedAt ?? project.createdAt)}\n                        </td>
                         <td className="dash-row-cost">{formatGhsOrNull(totalFor(project)) ?? "Pending"}</td>
                         <td>
                           <span className={isEstimated(project) ? "dash-pill is-estimated" : "dash-pill is-draft"}>

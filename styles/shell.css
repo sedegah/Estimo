@@ -76,11 +76,9 @@
 .app-rail-link.is-active .app-nav-icon { color: var(--yellow); }
 
 .app-rail-photo {
-  margin-top: auto;
-  border-radius: 10px;
+  margin: auto -16px -4px;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, .12);
-  background: #081730;
+  pointer-events: none;
 }
 .app-rail-photo img {
   display: block;

@@ -528,6 +528,7 @@
 
 .dash-bar-column i {
   display: block;
+  min-height: 0;
   width: 100%;
   border-radius: 3px 3px 0 0;
   background: #6f8fc0;
@@ -636,5 +637,25 @@
   }
   .dash-stat b {
     font-size: 20px;
+  }
+}
+
+@media (max-width: 720px) {
+  .dash-table {
+    min-width: 0;
+  }
+  .dash-table th:nth-child(3),
+  .dash-table td:nth-child(3),
+  .dash-table th:nth-child(4),
+  .dash-table td:nth-child(4),
+  .dash-table th:nth-child(7),
+  .dash-table td:nth-child(7) {
+    display: none;
+  }
+  .dash-table td {
+    white-space: normal;
+  }
+  .dash-project-name {
+    max-width: none;
   }
 }
