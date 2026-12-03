@@ -14,6 +14,7 @@ const NAV: { href: string; label: string; short: string; icon: AppIconName }[] =
   { href: "/estimates", label: "Estimates", short: "Estimates", icon: "list" },
   { href: "/projects", label: "Saved Projects", short: "Saved", icon: "folder" },
   { href: "/dashboard/catalogue", label: "Price Catalogue", short: "Prices", icon: "shop" },
+  { href: "/help", label: "Help", short: "Help", icon: "help" },
   { href: "/settings", label: "Settings", short: "Settings", icon: "gear" },
 ];
 
