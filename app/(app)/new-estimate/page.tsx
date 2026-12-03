@@ -13,6 +13,8 @@ import {
 } from "@/lib/estimate-model";
 import {
   PROJECT_TYPE_FOR_CODE,
+  TEMPLATE_FOR_CODE,
+  defaultPlanAdditions,
   fetchLivePrices,
   liveEstimate,
   qualityForSpecLevel,
@@ -21,7 +23,11 @@ import {
 import { formatGhs } from "@/lib/format";
 import { calculateProject, parametersFromRows, rulesByKey } from "@/lib/quantity-engine/engine";
 import { getTemplateSpaces, listTemplates } from "@/lib/quantity-engine";
-import { SPECIAL_LOAD_DEFINITIONS } from "@/lib/quantity-engine/special-loads";
+import {
+  SPECIAL_LOAD_DEFINITIONS,
+  newSpecialLoadInstance,
+  type SpecialLoadInstance,
+} from "@/lib/quantity-engine/special-loads";
 import { saveEstimate } from "@/lib/storage/saved-estimates";
 import { readPreferences } from "@/lib/storage/preferences";
 import { pushCreate } from "@/lib/api/estimates";
@@ -135,7 +141,7 @@ function NewEstimateContent() {
   const [dbLocation, setDbLocation] = useState("corridor");
   const [spaces, setSpaces] = useState<SpaceInput[]>([]);
   const [overrides, setOverrides] = useState<PointOverride[]>([]);
-  const [loads, setLoads] = useState<string[]>([]);
+  const [instances, setInstances] = useState<SpecialLoadInstance[]>([]);
   const [prices, setPrices] = useState<Record<string, PriceEntry> | null>(null);
   const [saved, setSaved] = useState(false);
 
@@ -151,19 +157,28 @@ function NewEstimateContent() {
       return;
     }
     if (!templates.some((template) => template.id === templateId)) {
-      setTemplateId(templates[0].id);
+      const preferred = type ? TEMPLATE_FOR_CODE[type.code] : "";
+      setTemplateId(templates.some((template) => template.id === preferred) ? preferred : templates[0].id);
     }
-  }, [templates, templateId]);
+  }, [templates, templateId, type]);
 
   useEffect(() => {
-    if (!templateId) {
+    if (!templateId || !type) {
       setSpaces([]);
       return;
     }
-    setSpaces(getTemplateSpaces(templateId));
-    setOverrides([]);
-    setLoads([]);
-  }, [templateId]);
+    // exactly what the itemized screen seeds: the template's rooms plus the rulebook's
+    // default loads and point overrides, so the two screens start from one plan
+    const base = getTemplateSpaces(templateId);
+    const defaults = defaultPlanAdditions({
+      projectType: PROJECT_TYPE_FOR_CODE[type.code],
+      templateId,
+      spaces: base,
+    });
+    setSpaces(base);
+    setOverrides(defaults.overrides);
+    setInstances(defaults.instances);
+  }, [templateId, type]);
 
   useEffect(() => {
     const stored = readPreferences();
@@ -215,12 +230,12 @@ function NewEstimateContent() {
         spaces,
         prices,
         overrides,
-        specialLoads: loads,
+        specialLoadInstances: instances,
       });
     } catch {
       return null;
     }
-  }, [type, templateId, prices, spec, spaces, overrides, loads]);
+  }, [type, templateId, prices, spec, spaces, overrides, instances]);
 
   const setSpaceField = (id: string, field: "length_m" | "width_m", value: number) => {
     setSpaces((current) =>
@@ -268,9 +283,17 @@ function NewEstimateContent() {
   };
 
   const reset = () => {
-    if (templateId) setSpaces(getTemplateSpaces(templateId));
-    setOverrides([]);
-    setLoads([]);
+    if (templateId && type) {
+      const base = getTemplateSpaces(templateId);
+      const defaults = defaultPlanAdditions({
+        projectType: PROJECT_TYPE_FOR_CODE[type.code],
+        templateId,
+        spaces: base,
+      });
+      setSpaces(base);
+      setOverrides(defaults.overrides);
+      setInstances(defaults.instances);
+    }
     setStep(1);
   };
 
@@ -285,7 +308,7 @@ function NewEstimateContent() {
           specLevel: spec,
           spaces,
           overrides,
-          loads,
+          specialLoadInstances: instances,
         }),
       );
     } catch {}
@@ -314,7 +337,8 @@ function NewEstimateContent() {
         ruleSet: "ESTIMO-GH-QTY-v1.0",
         spaces,
         overrides,
-        specialLoads: loads,
+        specialLoads: instances.map((instance) => instance.load_key),
+        specialLoadInstances: instances,
       },
     });
     void pushCreate(entry);
@@ -619,10 +643,12 @@ function NewEstimateContent() {
                 <label className="ne-load" key={load.key}>
                   <input
                     type="checkbox"
-                    checked={loads.includes(load.key)}
+                    checked={instances.some((instance) => instance.load_key === load.key)}
                     onChange={(event) =>
-                      setLoads((current) =>
-                        event.target.checked ? [...current, load.key] : current.filter((key) => key !== load.key),
+                      setInstances((current) =>
+                        event.target.checked
+                          ? [...current.filter((instance) => instance.load_key !== load.key), newSpecialLoadInstance(load.key)]
+                          : current.filter((instance) => instance.load_key !== load.key),
                       )
                     }
                   />
@@ -687,7 +713,7 @@ function NewEstimateContent() {
                 <div className="ne-row"><span>Spaces</span><b>{spaces.length}</b></div>
                 <div className="ne-row"><span>Light Points</span><b>{totals.lights}</b></div>
                 <div className="ne-row"><span>Socket Outlets</span><b>{totals.sockets}</b></div>
-                <div className="ne-row"><span>Special Loads</span><b>{loads.length}</b></div>
+                <div className="ne-row"><span>Special Loads</span><b>{new Set(instances.map((instance) => instance.load_key)).size}</b></div>
                 <div className="ne-row"><span>DB Location</span><b>{DB_LOCATIONS.find((entry) => entry.value === dbLocation)?.label ?? "Corridor"}</b></div>
               </section>
             </aside>
