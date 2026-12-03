@@ -217,7 +217,9 @@ export default function DashboardPage() {
                           </Link>
                         </td>
                         <td>{estimateType(project)}</td>
-                        <td title={formatDateTime(project.updatedAt ?? project.createdAt)}>\n                          {formatDate(project.updatedAt ?? project.createdAt)}\n                        </td>
+                        <td title={formatDateTime(project.updatedAt ?? project.createdAt)}>
+                          {formatDate(project.updatedAt ?? project.createdAt)}
+                        </td>
                         <td className="dash-row-cost">{formatGhsOrNull(totalFor(project)) ?? "Pending"}</td>
                         <td>
                           <span className={isEstimated(project) ? "dash-pill is-estimated" : "dash-pill is-draft"}>
