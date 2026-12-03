@@ -20,6 +20,7 @@ type SearchItem = {
   subtitle: string;
   href: string;
   icon: AppIconName;
+  accent?: boolean;
 };
 
 type SearchGroup = {

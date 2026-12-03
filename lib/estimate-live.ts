@@ -10,15 +10,7 @@ import {
   type SpaceRouteRow,
   type SpecialLoadInstance,
 } from "@/lib/quantity-engine/special-loads";
-import {
-  applyMaterialOverrides,
-  customMaterialsTotal,
-  parseCustomMaterials,
-  parseExcludedMaterials,
-  parseMaterialOverrides,
-  partitionExcludedLines,
-  type MaterialOverride,
-} from "@/lib/custom-materials";
+import { customMaterialsTotal, parseCustomMaterials, parseExcludedMaterials, partitionExcludedLines } from "@/lib/custom-materials";
 import type { CatalogueMaterial, SavedEstimate } from "@/lib/types";
 import globalParameters from "@/lib/data/quantity-engine/global_parameters.json";
 import roomRules from "@/lib/data/quantity-engine/room_rules.json";
@@ -355,7 +347,6 @@ export function liveEstimate(options: {
   specialLoadInstances?: SpecialLoadInstance[];
   overrides?: PointOverride[];
   excludedMaterials?: string[];
-  materialOverrides?: Record<string, MaterialOverride>;
 }): LiveEstimate {
   const template = templates.find((row) => row.template_id === options.templateId);
   const requested = options.overrides ?? [];
@@ -389,13 +380,9 @@ export function liveEstimate(options: {
   });
 
   const allLines = priceQuantities(result.materialQuantities, options.prices, catalogueMap);
-  const { active: activeLines } = partitionExcludedLines(
+  const { active: lines } = partitionExcludedLines(
     allLines,
     parseExcludedMaterials(options.excludedMaterials),
-  );
-  const lines = applyMaterialOverrides(
-    activeLines,
-    parseMaterialOverrides(options.materialOverrides),
   );
   const total = Math.round(lines.reduce((sum, line) => sum + (line.amount ?? 0), 0) * 100) / 100;
 
@@ -436,7 +423,6 @@ export function priceSavedEstimate(
         ? quantities.specialLoadInstances
         : priced?.instances,
       excludedMaterials: quantities.excludedMaterials,
-      materialOverrides: quantities.materialOverrides,
     }).total;
     return Math.round((baseTotal + customTotal) * 100) / 100;
   } catch {
