@@ -75,15 +75,35 @@
 .app-rail-link.is-active { background: rgba(255, 255, 255, .12); color: #fff; font-weight: 600; }
 .app-rail-link.is-active .app-nav-icon { color: var(--yellow); }
 
+.app-rail-top,
+.app-rail-nav {
+  position: relative;
+  z-index: 2;
+}
+
 .app-rail-photo {
-  margin: auto -16px -4px;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: clamp(220px, 38vh, 420px);
+  margin: 0;
   overflow: hidden;
   pointer-events: none;
+  z-index: 0;
 }
 .app-rail-photo img {
   display: block;
   width: 100%;
-  height: auto;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 35%;
+}
+.app-rail-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(11, 31, 63, .05) 0%, rgba(11, 31, 63, .45) 55%, rgba(11, 31, 63, .95) 100%);
 }
 
 .app-main {
@@ -391,9 +411,13 @@
 }
 
 .app-rail-footer {
+  position: relative;
+  z-index: 2;
   display: grid;
   gap: 10px;
-  padding-top: 8px;
+  margin-top: auto;
+  padding-top: 46px;
+  background: linear-gradient(to top, rgba(9, 21, 46, .96) 0%, rgba(9, 21, 46, .72) 48%, rgba(9, 21, 46, 0) 100%);
 }
 
 .app-rail-currency { width: 100%; }
