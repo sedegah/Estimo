@@ -119,7 +119,7 @@ export default function DashboardPage() {
 
   return (
     <div className="dash">
-      <DashboardHero />
+      <DashboardHero totalValue={formatGhsOrNull(summary.value) ?? "—"} />
 
       <section className="dash-stats" aria-label="Workspace summary">
         {stats.map((stat) => (
@@ -133,17 +133,6 @@ export default function DashboardPage() {
             </div>
           </article>
         ))}
-      </section>
-
-      <section className="dash-card dash-total">
-        <span className="dash-total-icon">
-          <AppIcon name="coins" size={24} />
-        </span>
-        <div className="dash-total-body">
-          <h3>Total Project Value</h3>
-          <p>Estimated value of all your saved projects.</p>
-        </div>
-        <b>{formatGhsOrNull(summary.value) ?? "—"}</b>
       </section>
 
       {draft ? (
@@ -214,7 +203,6 @@ export default function DashboardPage() {
                       <th scope="col">Last Updated</th>
                       <th scope="col">Estimated Cost</th>
                       <th scope="col">Status</th>
-                      <th scope="col">Actions</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -236,11 +224,6 @@ export default function DashboardPage() {
                           <span className={isEstimated(project) ? "dash-pill is-estimated" : "dash-pill is-draft"}>
                             {statusLabel(project)}
                           </span>
-                        </td>
-                        <td>
-                          <Link className="dash-row-open" href={`/projects/${project.id}`}>
-                            Open
-                          </Link>
                         </td>
                       </tr>
                     ))}
