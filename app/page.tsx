@@ -56,7 +56,7 @@ export default function Home() {
               You can adjust the details later.
             </p>
             <div className="home-actions">
-              <Link className="home-cta" href="/quick-estimate?template=HOME-2B&fresh=1">Start an estimate</Link>
+              <Link className="home-cta" href="/new-estimate">Start an estimate</Link>
               <Link className="home-cta-outline" href="/catalogue">Check material prices</Link>
             </div>
           </div>

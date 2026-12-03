@@ -164,7 +164,7 @@ export default function SavedEstimatesPage() {
               : `No account needed. They stay in this browser, priced at today’s catalogue, and clear after ${RETENTION_DAYS} days without being opened.`}
           </p>
         </div>
-        <Link className="btn-amber" href="/quick-estimate?template=HOME-2B&fresh=1">
+        <Link className="btn-amber" href="/new-estimate">
           New estimate
         </Link>
       </header>
@@ -239,7 +239,7 @@ export default function SavedEstimatesPage() {
               : "Start an estimate and save it — signed in or not, it will appear here with a code you can come back to."}
           </p>
           {ready && !projects.length ? (
-            <Link className="btn-amber" href="/quick-estimate?template=HOME-2B&fresh=1">
+            <Link className="btn-amber" href="/new-estimate">
               Start an estimate
             </Link>
           ) : null}
