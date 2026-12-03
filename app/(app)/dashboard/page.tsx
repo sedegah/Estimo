@@ -297,7 +297,7 @@ export default function DashboardPage() {
                       >
                         <i
                           className={index === months.length - 1 ? "is-current" : ""}
-                          style={{ height: `${Math.max(4, (month.count / chartMax) * 100)}%` }}
+                          style={{ height: `${(month.count / chartMax) * 100}%` }}
                         />
                       </span>
                     ))}

@@ -1,7 +1,7 @@
 "use client";
 import { useCurrency } from "@/components/currency/currency-provider";
 
-import Link from "next/link";
+
 import { useEffect, useMemo, useState } from "react";
 import { estimateType, isEstimated, statusLabel } from "@/lib/estimates-view";
 import { formatDate, formatGhsOrNull } from "@/lib/format";
@@ -45,7 +45,7 @@ export default function EstimatesPage() {
           <p className="app-eyebrow">Every estimate in one place</p>
           <h1 className="app-title">Estimates</h1>
         </div>
-        <Link className="btn-amber" href="/quick-estimate?template=HOME-2B&fresh=1">New estimate</Link>
+
       </header>
 
       <div className="chip-row">
