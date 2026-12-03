@@ -223,8 +223,9 @@ function NewEstimateContent() {
     );
   };
 
-  const adjustPoint = (space: SpaceInput, point: "lights" | "sockets", delta: number) => {
-    const current = pointsFor(space, overrides)[point];
+  const adjustPoint = (space: SpaceInput, point: "lighting" | "double_sockets", delta: number) => {
+    const key = point === "lighting" ? "lights" : "sockets";
+    const current = pointsFor(space, overrides)[key];
     const value = Math.max(0, Math.min(99, current + delta));
     setOverrides((existing) => {
       const index = existing.findIndex(
@@ -467,16 +468,16 @@ function NewEstimateContent() {
                         <td className="ne-area">{points.area.toFixed(2)}</td>
                         <td>
                           <span className="ne-stepper">
-                            <button type="button" aria-label={`Fewer light points in ${space.space_name}`} onClick={() => adjustPoint(space, "lights", -1)}>−</button>
+                            <button type="button" aria-label={`Fewer light points in ${space.space_name}`} onClick={() => adjustPoint(space, "lighting", -1)}>−</button>
                             <b>{points.lights}</b>
-                            <button type="button" aria-label={`More light points in ${space.space_name}`} onClick={() => adjustPoint(space, "lights", 1)}>+</button>
+                            <button type="button" aria-label={`More light points in ${space.space_name}`} onClick={() => adjustPoint(space, "lighting", 1)}>+</button>
                           </span>
                         </td>
                         <td>
                           <span className="ne-stepper">
-                            <button type="button" aria-label={`Fewer sockets in ${space.space_name}`} onClick={() => adjustPoint(space, "sockets", -1)}>−</button>
+                            <button type="button" aria-label={`Fewer sockets in ${space.space_name}`} onClick={() => adjustPoint(space, "double_sockets", -1)}>−</button>
                             <b>{points.sockets}</b>
-                            <button type="button" aria-label={`More sockets in ${space.space_name}`} onClick={() => adjustPoint(space, "sockets", 1)}>+</button>
+                            <button type="button" aria-label={`More sockets in ${space.space_name}`} onClick={() => adjustPoint(space, "double_sockets", 1)}>+</button>
                           </span>
                         </td>
                         <td>
@@ -656,9 +657,9 @@ function NewEstimateContent() {
                   </div>
                   <div className="ne-lines">
                     {estimate.lines.slice(0, 8).map((line) => (
-                      <div className="ne-line" key={line.id}>
-                        <span>{line.name}</span>
-                        <span>{line.quantity} {line.unit}</span>
+                      <div className="ne-line" key={`${line.catalogueId}-${line.materialKey}`}>
+                        <span>{line.catalogueName}</span>
+                        <span>{line.quantity} {line.catalogueUnit}</span>
                         <b>{line.amount == null ? "Pending" : formatGhs(line.amount, 2)}</b>
                       </div>
                     ))}
