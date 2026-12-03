@@ -524,3 +524,34 @@ html[data-theme="dark"] .home-bottom-cta {
 html[data-theme="dark"] .home-bottom-note {
   color: #9db8da !important;
 }
+
+
+/* ── help FAQ and public page headings ───────────────────────────────────── */
+
+html[data-theme="dark"] .help-faq {
+  border-color: #1f3a60 !important;
+}
+
+html[data-theme="dark"] .help-faq summary {
+  color: #f3f7ff !important;
+}
+
+html[data-theme="dark"] .help-faq summary svg {
+  color: #8fa0ba !important;
+}
+
+html[data-theme="dark"] .help-faq p {
+  color: #b9c8de !important;
+}
+
+html[data-theme="dark"] :is(.page-shell, .quantities-page) {
+  color: #dfe8f5;
+}
+
+html[data-theme="dark"] :is(.page-shell, .quantities-page) :is(h1, h2, h3, h4, .app-title) {
+  color: #f3f7ff !important;
+}
+
+html[data-theme="dark"] :is(.page-shell, .quantities-page) :is(.app-sub, .app-eyebrow) {
+  color: #9aa7bd !important;
+}
