@@ -695,6 +695,11 @@
   line-height: 1.45;
 }
 
+.guide-card a.guide-contact-btn,
+.guide-card a.guide-contact-btn:hover {
+  color: #fff;
+}
+
 .guide-contact-btn {
   background: #0f4d3a;
   color: #fff;
