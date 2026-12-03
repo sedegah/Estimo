@@ -32,7 +32,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <small>Electrical Estimating for Ghana</small>
           </Link>
 
-          <Link className="app-new" href="/quick-estimate?template=HOME-2B&fresh=1">
+          <Link className="app-new" href="/new-estimate">
             <AppIcon name="plus" size={18} />
             <span>New Estimate</span>
           </Link>

@@ -232,7 +232,7 @@ function NewEstimateContent() {
         (entry) => entry.space_id === space.id && entry.point_type === point,
       );
       if (index === -1) {
-        return [...existing, { space_id: space.id, point_type: point, value, source: "USER_OVERRIDE" }];
+        return [...existing, { space_id: space.id, point_type: point, value, source: "user_override" }];
       }
       const next = [...existing];
       next[index] = { ...next[index], value };

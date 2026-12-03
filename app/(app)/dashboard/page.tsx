@@ -162,7 +162,7 @@ export default function DashboardPage() {
                 <h2>Start a New Estimate</h2>
                 <p>Pick the closest starting point; every number can be changed after.</p>
               </div>
-              <Link className="dash-link" href="/quick-estimate?template=HOME-2B&fresh=1">
+              <Link className="dash-link" href="/new-estimate">
                 Open estimator <AppIcon name="arrow" size={14} />
               </Link>
             </div>
@@ -170,7 +170,7 @@ export default function DashboardPage() {
               {TEMPLATES.map((template) => (
                 <Link
                   className="dash-template"
-                  href={`/quick-estimate?template=${template.code}&fresh=1`}
+                  href={`/new-estimate?template=${template.code}`}
                   key={template.code}
                 >
                   <AppIcon name={template.icon} size={26} />
@@ -235,7 +235,7 @@ export default function DashboardPage() {
                 <AppIcon name="folder" size={26} />
                 <strong>No saved estimates yet</strong>
                 <p>Start with a template above; it will appear here once you save it.</p>
-                <Link className="dash-btn" href="/quick-estimate?template=HOME-2B&fresh=1">
+                <Link className="dash-btn" href="/new-estimate">
                   Start an estimate
                 </Link>
               </div>
