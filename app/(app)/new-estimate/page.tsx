@@ -23,6 +23,7 @@ import { calculateProject, parametersFromRows, rulesByKey } from "@/lib/quantity
 import { getTemplateSpaces, listTemplates } from "@/lib/quantity-engine";
 import { SPECIAL_LOAD_DEFINITIONS } from "@/lib/quantity-engine/special-loads";
 import { saveEstimate } from "@/lib/storage/saved-estimates";
+import { readPreferences } from "@/lib/storage/preferences";
 import { pushCreate } from "@/lib/api/estimates";
 import type { PriceEntry } from "@/lib/quantity-engine/catalogue";
 import type {
@@ -163,6 +164,12 @@ function NewEstimateContent() {
     setOverrides([]);
     setLoads([]);
   }, [templateId]);
+
+  useEffect(() => {
+    const stored = readPreferences();
+    setSpec(stored.defaultSpec);
+    setDbLocation(stored.dbLocation);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;

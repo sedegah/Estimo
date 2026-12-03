@@ -13,7 +13,12 @@ import {
   type Preferences,
 } from "@/lib/storage/preferences";
 
-const DB_LOCATIONS = ["Corridor (near entry)", "Living area", "Kitchen", "Outside / service wall"];
+const DB_LOCATIONS = [
+  { value: "corridor", label: "Corridor (near entry)" },
+  { value: "living", label: "Living area" },
+  { value: "kitchen", label: "Kitchen" },
+  { value: "outside", label: "Outside / service wall" },
+];
 const DB_WAYS = ["6 way", "8 way", "12 way", "18 way", "24 way"];
 const DB_STEPS = ["4 ways (8, 12, 16, 20, …)", "6 ways (8, 14, 20, …)", "No step"];
 const DATE_FORMATS = ["DD/MM/YYYY", "MM/DD/YYYY", "YYYY-MM-DD"];
@@ -159,8 +164,8 @@ export default function SettingsPage() {
                 <span>Default DB Location</span>
                 <select value={prefs.dbLocation} onChange={(event) => update("dbLocation", event.target.value)}>
                   {DB_LOCATIONS.map((option) => (
-                    <option key={option} value={option}>
-                      {option}
+                    <option key={option.value} value={option.value}>
+                      {option.label}
                     </option>
                   ))}
                 </select>
