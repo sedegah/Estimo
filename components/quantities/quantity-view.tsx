@@ -59,6 +59,7 @@ import {
 import { unitLabel, formatGhs } from "@/lib/format";
 import { readBasket, writeBasket } from "@/lib/storage/basket";
 import { listSavedEstimates, saveEstimate, updateSavedEstimate } from "@/lib/storage/saved-estimates";
+import { clearPlanDraft } from "@/lib/storage/draft";
 import { pushCreate, pushUpdate } from "@/lib/api/estimates";
 import type { BasketItem } from "@/lib/types";
 

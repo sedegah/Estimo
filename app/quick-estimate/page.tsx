@@ -40,7 +40,7 @@ import {
 import type { SpecLevel } from "@/lib/quantity-engine/types";
 import type { PointOverride, SpaceInput } from "@/lib/quantity-engine/types";
 import { saveEstimate } from "@/lib/storage/saved-estimates";
-import { readDraft, saveDraft } from "@/lib/storage/draft";
+import { clearPlanDraft, readDraft, saveDraft } from "@/lib/storage/draft";
 import { pushCreate } from "@/lib/api/estimates";
 
 /** The estimate prints cedis as "GHS" with pesewas, matching the itemized bill exactly. */
