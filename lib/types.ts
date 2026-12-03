@@ -1,7 +1,7 @@
 /** Domain types shared across the ESTIMO app. */
 
 import type { SpecialLoadInstance } from "@/lib/quantity-engine/special-loads";
-import type { CustomMaterial } from "@/lib/custom-materials";
+import type { CustomMaterial, MaterialOverride } from "@/lib/custom-materials";
 
 export type CatalogueMaterial = {
   id: string;
@@ -67,6 +67,8 @@ export type SavedQuantities = {
   customMaterials?: CustomMaterial[];
   /** Catalogue material IDs removed by the user from the itemized Materials table. */
   excludedMaterials?: string[];
+  /** User-adjusted quantities and units keyed by catalogue material ID. */
+  materialOverrides?: Record<string, MaterialOverride>;
 };
 
 export type SavedEstimate = {
