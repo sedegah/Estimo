@@ -868,3 +868,29 @@ html[data-theme="dark"] .estimate-basket-page :is(strong, b) {
 html[data-theme="dark"] .quantities-summary :is(span, small) {
   color: #9aa7bd !important;
 }
+
+
+html[data-theme="dark"] :is(
+  .dash-card,
+  .dash-panel,
+  .ne-card,
+  .set-card,
+  .guide-body,
+  .guide-card,
+  .help-guide,
+  .help-faq,
+  .panel,
+  .table-card,
+  .project-tile,
+  .resume-card,
+  .catalogue-card,
+  .side-card,
+  .room-panel,
+  .quantities-section,
+  .quantities-summary,
+  .quantities-total
+) {
+  border: 1px solid #1f3a60 !important;
+  background: #102a52 !important;
+  box-shadow: none !important;
+}
