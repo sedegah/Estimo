@@ -722,3 +722,11 @@
     grid-column: 1 / -1;
   }
 }
+
+
+@media (max-width: 520px) {
+  /* the catalogue count is reference information; keep the phone summary to three tiles */
+  .dash-stats .dash-stat:nth-child(3) {
+    display: none;
+  }
+}
