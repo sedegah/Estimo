@@ -3,8 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import { AppIcon } from "@/components/ui/app-icon";
 import { useCurrency } from "@/components/currency/currency-provider";
-import { SignOutButton } from "@/components/auth/sign-out-button";
-import { clerkEnabled } from "@/lib/env";
 import type { CurrencyCode } from "@/lib/currency";
 import { chooseAppearance } from "@/lib/theme";
 import {
@@ -86,12 +84,6 @@ export default function SettingsPage() {
           <h1>Settings</h1>
           <p>Manage your company details, estimate defaults and account preferences.</p>
           <span className="set-bar" aria-hidden="true" />
-        </div>
-        <div className="set-head-actions">
-          {clerkEnabled ? <SignOutButton className="set-btn set-btn-quiet" /> : null}
-          <button className="set-btn set-btn-gold" type="button" onClick={save}>
-            {saved ? "Saved" : "Save Changes"}
-          </button>
         </div>
       </header>
 
