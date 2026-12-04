@@ -69,6 +69,14 @@ export function AppShell({ children }: { children: ReactNode }) {
         <header className="app-topbar">
           <AppSearch />
           <div className="app-topbar-actions">
+            <Link
+              className={isActive(pathname, "/settings") ? "app-top-settings is-active" : "app-top-settings"}
+              href="/settings"
+              aria-label="Settings"
+              title="Settings"
+            >
+              <AppIcon name="gear" size={19} />
+            </Link>
             <Link className="app-bell" href="/estimates" aria-label="Recent estimates" title="Recent estimates">
               <AppIcon name="bell" size={20} />
             </Link>

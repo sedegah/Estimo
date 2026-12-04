@@ -862,3 +862,25 @@ button.chip:focus-visible { outline: 3px solid var(--navy); outline-offset: 2px;
   gap: 14px;
   flex-wrap: wrap;
 }
+
+/* Mobile: Settings lives in the top bar, leaving five items in the bottom dock. */
+.app-top-settings { display: none; }
+
+@media (max-width: 860px) {
+  .app-top-settings {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+    border: 1px solid #d7dfec;
+    background: #fff;
+    color: var(--navy);
+  }
+  .app-top-settings.is-active {
+    background: var(--yellow);
+    border-color: var(--yellow);
+    color: #14213d;
+  }
+  .app-rail-link:nth-child(6) { display: none; }
+}
