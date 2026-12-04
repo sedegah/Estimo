@@ -191,7 +191,7 @@ export default function SavedEstimatesPage() {
       {visible.length ? (
         <div className="app-grid">
           {visible.map((project) => (
-            <article className="project-tile" key={project.id}>
+            <article className="project-tile saved-card" key={project.id}>
               <button
                 type="button"
                 className="project-tile-open"
@@ -213,17 +213,19 @@ export default function SavedEstimatesPage() {
                   </span>
                 </div>
               </button>
-              <div className="project-tile-actions">
-                {formatDate(project.lastAccessedAt ?? project.updatedAt ?? project.createdAt)}
-                {project.quality ? ` · ${qualityLabel(project.quality)}` : ""}
-              </div>
-              <div className="saved-card-buttons">
-                <button className="btn-outline saved-card-open" type="button" onClick={() => open(project)}>
-                  Open
-                </button>
-                <button className="link-button" type="button" onClick={() => remove(project)}>
-                  Delete
-                </button>
+              <div className="saved-card-footer">
+                <span className="saved-card-meta">
+                  {formatDate(project.lastAccessedAt ?? project.updatedAt ?? project.createdAt)}
+                  {project.quality ? ` · ${qualityLabel(project.quality)}` : ""}
+                </span>
+                <div className="saved-card-actions">
+                  <button className="saved-card-open" type="button" onClick={() => open(project)}>
+                    Open
+                  </button>
+                  <button className="saved-card-delete" type="button" onClick={() => remove(project)}>
+                    Delete
+                  </button>
+                </div>
               </div>
             </article>
           ))}
