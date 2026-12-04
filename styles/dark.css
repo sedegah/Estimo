@@ -925,3 +925,28 @@ html[data-theme="dark"] .catalogue-chip.is-active .catalogue-chip-count {
 html[data-theme="dark"] .catalogue-result {
   color: #9aa7bd !important;
 }
+
+html[data-theme="dark"] .app-top-settings {
+  background: #111b2c;
+  border-color: #2a3852;
+  color: #c8d4e6;
+}
+
+html[data-theme="dark"] .app-top-settings.is-active {
+  background: var(--yellow);
+  border-color: var(--yellow);
+  color: #14213d;
+}
+
+html[data-theme="dark"] .app-rail-nav {
+  background: #0b1f3f !important;
+  border-top-color: #1f3a60 !important;
+}
+
+html[data-theme="dark"] .app-rail-link {
+  color: #9aa7bd;
+}
+
+html[data-theme="dark"] .app-rail-link.is-active {
+  color: #fff;
+}
