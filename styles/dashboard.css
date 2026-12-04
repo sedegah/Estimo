@@ -693,3 +693,32 @@
     font-size: 13px;
   }
 }
+
+/* keep long currency totals inside their stat tile */
+.dash-stat > div {
+  min-width: 0;
+}
+
+@media (max-width: 520px) {
+  .dash-stat {
+    padding: 12px;
+    gap: 8px;
+  }
+  .dash-stat-icon {
+    flex-basis: 36px;
+    width: 36px;
+    height: 36px;
+  }
+  .dash-stat small {
+    font-size: 10.5px;
+    white-space: normal;
+  }
+  .dash-stat b {
+    font-size: 17px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .dash-stats .dash-stat:last-child {
+    grid-column: 1 / -1;
+  }
+}
