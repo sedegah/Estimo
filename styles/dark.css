@@ -950,3 +950,26 @@ html[data-theme="dark"] .app-rail-link {
 html[data-theme="dark"] .app-rail-link.is-active {
   color: #fff;
 }
+
+html[data-theme="dark"] .saved-card-footer {
+  border-top-color: #1f3a60;
+}
+
+html[data-theme="dark"] .saved-card-meta {
+  color: #9aa7bd;
+}
+
+html[data-theme="dark"] .saved-card-open {
+  background: #16345f;
+  border-color: #2b4a78;
+  color: #e9effa;
+}
+
+html[data-theme="dark"] .saved-card-open:hover {
+  background: #1c3f70;
+  border-color: #3f639b;
+}
+
+html[data-theme="dark"] .saved-card-delete {
+  color: #ff9a9a;
+}

@@ -884,3 +884,79 @@ button.chip:focus-visible { outline: 3px solid var(--navy); outline-offset: 2px;
   }
   .app-rail-link:nth-child(6) { display: none; }
 }
+
+/* ── saved estimate card footer ─────────────────────────────────────────── */
+
+.saved-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.saved-card .project-tile-open {
+  flex: 1;
+}
+
+.saved-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: auto;
+  padding: 10px 16px 14px;
+  border-top: 1px solid #eef1f6;
+}
+
+.saved-card-meta {
+  color: #8a94a3;
+  font-size: 11.5px;
+  line-height: 1.35;
+}
+
+.saved-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-left: auto;
+}
+
+.saved-card-open {
+  min-height: 32px;
+  padding: 0 13px;
+  border: 1px solid #cfd6e4;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--navy);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.saved-card-open:hover {
+  background: #f7f9fd;
+  border-color: #9fb0c9;
+}
+
+.saved-card-delete {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: #b23a3a;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.saved-card-delete:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 480px) {
+  .saved-card-actions {
+    margin-left: 0;
+    width: 100%;
+    justify-content: flex-end;
+  }
+}
