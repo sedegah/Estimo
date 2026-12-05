@@ -259,15 +259,23 @@ async function uploadCatalogueImage(env: Env, actor: string, request: Request): 
   if (!extension) return json({ ok: false, error: "use a JPG, PNG, WebP or AVIF image" }, 415);
   if (file.size > MAX_IMAGE_BYTES) return json({ ok: false, error: "images must be 5 MB or smaller" }, 413);
 
-  const item = await env.DB.prepare("SELECT id FROM catalogue_items WHERE id = ?").bind(itemId).first();
+  const item = await env.DB
+    .prepare("SELECT id, image_key FROM catalogue_items WHERE id = ?")
+    .bind(itemId)
+    .first<{ id: string; image_key: string | null }>();
   if (!item) return json({ ok: false, error: "unknown material" }, 404);
 
-  const key = `materials/${itemId}.${extension}`;
+  // A versioned key makes the replacement a new URL, so browsers holding the old
+  // immutable photo do not keep showing it. The previous object is removed from R2.
+  const key = `materials/${itemId}-${Date.now()}.${extension}`;
   await env.IMAGES.put(key, await file.arrayBuffer(), { httpMetadata: { contentType: file.type } });
   await env.DB
     .prepare("UPDATE catalogue_items SET image_key = ?, updated_at = datetime('now') WHERE id = ?")
     .bind(key, itemId)
     .run();
+  if (item.image_key && item.image_key !== key) {
+    await env.IMAGES.delete(item.image_key).catch(() => undefined);
+  }
 
   await audit(env, actor, "catalogue.image", "catalogue_item", itemId, key);
   return json({ ok: true, imageKey: key }, 201);

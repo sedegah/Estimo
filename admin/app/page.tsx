@@ -3,8 +3,8 @@
 import { SignIn, useClerk, useUser } from "@clerk/nextjs";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useMemo, useState } from "react";
-import { deleteItem, listCatalogue, materialImageUrl, setPrice, setUnit, type CatalogueItem } from "@/lib/api";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { deleteItem, listCatalogue, materialImageUrl, setPrice, setUnit, uploadMaterialImage, type CatalogueItem } from "@/lib/api";
 import { ConsoleRail } from "@/components/console-rail";
 import { AuthScreen } from "./auth-screen";
 import { LoadingScreen } from "./loading-screen";
@@ -86,6 +86,9 @@ function AdminPageContent() {
   const [settings, setSettings] = useState({ currency: "GHS", tier: "All", relevance: "Medium" });
   const [settingsSaved, setSettingsSaved] = useState("");
   const [deleting, setDeleting] = useState<string | null>(null);
+  const [imageTarget, setImageTarget] = useState<string | null>(null);
+  const [imageBusy, setImageBusy] = useState<string | null>(null);
+  const imageInput = useRef<HTMLInputElement>(null);
   const debouncedQuery = useDebounced(query);
 
   const load = async () => {
@@ -176,6 +179,41 @@ function AdminPageContent() {
       setMessage(`Deleted “${item.name}”.`);
     } finally {
       setDeleting(null);
+    }
+  };
+
+  const chooseImage = (id: string) => {
+    setImageTarget(id);
+    setError("");
+    imageInput.current?.click();
+  };
+
+  const uploadImage = async (file: File | undefined) => {
+    const id = imageTarget;
+    if (!id || !file) return;
+    if (!file.type.startsWith("image/")) {
+      setError("Choose a JPG, PNG, WebP or AVIF image.");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setError("Images must be 5 MB or smaller.");
+      return;
+    }
+    setImageBusy(id);
+    setError("");
+    try {
+      const result = await uploadMaterialImage(id, file);
+      if (!result.ok || !result.imageKey) {
+        setError(result.error ?? "The photo could not be uploaded.");
+        return;
+      }
+      setItems((current) =>
+        (current ?? []).map((item) => (item.id === id ? { ...item, image_key: result.imageKey } : item)),
+      );
+      setMessage("Material photo updated.");
+    } finally {
+      setImageBusy(null);
+      setImageTarget(null);
     }
   };
 
@@ -357,6 +395,16 @@ function AdminPageContent() {
 
           {tab === "materials" ? (
             <section className="card">
+              <input
+                ref={imageInput}
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/avif"
+                hidden
+                onChange={(event) => {
+                  void uploadImage(event.target.files?.[0]);
+                  event.target.value = "";
+                }}
+              />
               <table className="table">
                 <thead>
                   <tr>
@@ -410,14 +458,25 @@ function AdminPageContent() {
                       </td>
                       <td className="col-check" />
                       <td className="col-actions">
-                        <button
-                          className="btn btn-sm btn-danger"
-                          type="button"
-                          disabled={deleting === item.id}
-                          onClick={() => void removeMaterial(item)}
-                        >
-                          {deleting === item.id ? "Deleting…" : "Delete"}
-                        </button>
+                        <div className="row-actions">
+                          <button
+                            className="btn btn-sm"
+                            type="button"
+                            disabled={imageBusy === item.id}
+                            onClick={() => chooseImage(item.id)}
+                            title={item.image_key ? "Replace this photo" : "Add a photo"}
+                          >
+                            {imageBusy === item.id ? "Uploading…" : item.image_key ? "Change photo" : "Add photo"}
+                          </button>
+                          <button
+                            className="btn btn-sm btn-danger"
+                            type="button"
+                            disabled={deleting === item.id}
+                            onClick={() => void removeMaterial(item)}
+                          >
+                            {deleting === item.id ? "Deleting…" : "Delete"}
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   ))}

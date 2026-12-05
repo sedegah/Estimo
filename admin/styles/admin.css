@@ -438,7 +438,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .pager-pos { color: var(--muted); font-size: 13px; padding: 0 6px; white-space: nowrap; }
 
 /* ---------- destructive actions ---------- */
-.col-actions { width: 104px; text-align: right; white-space: nowrap; }
+.col-actions { width: 210px; text-align: right; white-space: nowrap; }
+.row-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
 .btn-danger { border-color: #f0d6d2; color: var(--red-ink); background: #fff; }
 .btn-danger:hover:not(:disabled) { border-color: var(--red-ink); background: #fdf3f2; }
 
