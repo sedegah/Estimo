@@ -13,6 +13,21 @@ export type CatalogueItem = {
   spec: string;
   price_ghs: number | null;
   image_key?: string | null;
+  tier?: string | null;
+  relevance?: string | null;
+  keywords?: string[] | string | null;
+  active?: number | boolean | null;
+};
+
+export type MaterialPatch = {
+  name?: string;
+  code?: string;
+  category?: string;
+  unit?: string;
+  spec?: string;
+  tier?: string;
+  relevance?: string;
+  keywords?: string[];
 };
 
 async function token(): Promise<string | null> {
@@ -95,6 +110,11 @@ export async function uploadMaterialImage(itemId: string, file: File) {
   } catch {
     return { ok: false, error: "Could not reach the data API" };
   }
+}
+
+export async function updateItem(id: string, payload: MaterialPatch) {
+  const response = await call(`/admin/catalogue/items/${id}`, { method: "PATCH", body: JSON.stringify(payload) });
+  return response ? ((await response.json()) as { ok: boolean; error?: string }) : { ok: false, error: "Not signed in" };
 }
 
 export async function saveTemplate(payload: {
