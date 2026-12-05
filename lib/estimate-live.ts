@@ -295,10 +295,36 @@ export function spacesFromCounts(templateId: string, counts: Record<string, numb
   return next;
 }
 
-export async function fetchLivePrices(): Promise<Record<string, PriceEntry>> {
+const PRICE_CACHE_KEY = "estimo_live_prices_v1";
+const PRICE_FRESH_MS = 60 * 60 * 1000;
+const PRICE_MAX_MS = 24 * 60 * 60 * 1000;
+
+type PriceCache = { prices: Record<string, PriceEntry>; fetchedAt: number };
+
+function readPriceCache(): PriceCache | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage.getItem(PRICE_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<PriceCache>;
+    if (!parsed.prices || typeof parsed.fetchedAt !== "number") return null;
+    return { prices: parsed.prices, fetchedAt: parsed.fetchedAt };
+  } catch {
+    return null;
+  }
+}
+
+function writePriceCache(prices: Record<string, PriceEntry>): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(PRICE_CACHE_KEY, JSON.stringify({ prices, fetchedAt: Date.now() }));
+  } catch {}
+}
+
+async function fetchPricesFromApi(): Promise<Record<string, PriceEntry> | null> {
   try {
     const response = await fetch(`${API_URL}/catalogue`);
-    if (!response.ok) return {};
+    if (!response.ok) return null;
     const body = (await response.json()) as {
       items?: { id: string; price_ghs: number | null; price_brand?: string | null; price_source?: string | null; price_updated_at?: string | null }[];
     };
@@ -314,8 +340,35 @@ export async function fetchLivePrices(): Promise<Record<string, PriceEntry>> {
     }
     return prices;
   } catch {
-    return {};
+    return null;
   }
+}
+
+/**
+ * Catalogue prices, cached for an hour so a returning dashboard paints its totals
+ * immediately. Older cache is returned first and refreshed in the background; only a
+ * cold cache waits for the network.
+ */
+export async function fetchLivePrices(options: { force?: boolean } = {}): Promise<Record<string, PriceEntry>> {
+  const cached = options.force ? null : readPriceCache();
+  if (cached) {
+    const age = Date.now() - cached.fetchedAt;
+    if (age < PRICE_MAX_MS) {
+      if (age >= PRICE_FRESH_MS) {
+        void fetchPricesFromApi().then((fresh) => {
+          if (fresh && Object.keys(fresh).length) writePriceCache(fresh);
+        });
+      }
+      return cached.prices;
+    }
+  }
+
+  const fresh = await fetchPricesFromApi();
+  if (fresh && Object.keys(fresh).length) {
+    writePriceCache(fresh);
+    return fresh;
+  }
+  return cached?.prices ?? {};
 }
 
 export const catalogueMap = new Map(

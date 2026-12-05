@@ -4,19 +4,8 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { DashboardHero } from "@/components/dashboard/dashboard-hero";
 import { AppIcon, type AppIconName } from "@/components/ui/app-icon";
-import { CATALOGUE_MATERIALS } from "@/lib/data/catalogue";
 import { projectType, totalSpaces } from "@/lib/estimate-model";
 import { estimateType, isEstimated, statusLabel } from "@/lib/estimates-view";
-import {
-  PROJECT_TYPE_FOR_CODE,
-  TEMPLATE_FOR_CODE,
-  defaultPlanAdditions,
-  fetchLivePrices,
-  liveEstimate,
-  priceSavedEstimate,
-  spacesFromCounts,
-  specLevelForQuality,
-} from "@/lib/estimate-live";
 import { formatDate, formatDateTime, formatGhs, formatGhsOrNull } from "@/lib/format";
 import type { PriceEntry } from "@/lib/quantity-engine/catalogue";
 import { DRAFT_EVENT, readDraft, type EstimateDraft } from "@/lib/storage/draft";
@@ -56,6 +45,8 @@ export default function DashboardPage() {
   const [draft, setDraft] = useState<EstimateDraft | null>(null);
   const [prices, setPrices] = useState<Record<string, PriceEntry> | null>(null);
   const [liveTotals, setLiveTotals] = useState<Record<string, number>>({});
+  const [draftTotal, setDraftTotal] = useState<number | null>(null);
+  const [catalogueCount, setCatalogueCount] = useState<number | null>(null);
   const [months, setMonths] = useState<{ label: string; count: number }[]>([]);
 
   useEffect(() => {
@@ -78,24 +69,38 @@ export default function DashboardPage() {
     };
   }, []);
 
+  // The pricing engine is a large chunk; it is fetched after the shell paints so the
+  // dashboard can show saved totals immediately and upgrade them a moment later.
   useEffect(() => {
     let cancelled = false;
-    fetchLivePrices().then((next) => {
-      if (!cancelled) setPrices(next);
-    });
+    void import("@/lib/estimate-live")
+      .then((pricing) => pricing.fetchLivePrices())
+      .then((next) => {
+        if (!cancelled) setPrices(next);
+      });
     return () => {
       cancelled = true;
     };
   }, []);
 
   useEffect(() => {
+    void import("@/lib/data/catalogue").then((data) => setCatalogueCount(data.CATALOGUE_MATERIALS.length));
+  }, []);
+
+  useEffect(() => {
     if (!prices) return;
-    const next: Record<string, number> = {};
-    for (const project of projects) {
-      const total = priceSavedEstimate(project, prices);
-      if (total !== null) next[project.id] = total;
-    }
-    setLiveTotals(next);
+    let cancelled = false;
+    void import("@/lib/estimate-live").then((pricing) => {
+      const next: Record<string, number> = {};
+      for (const project of projects) {
+        const total = pricing.priceSavedEstimate(project, prices);
+        if (total !== null) next[project.id] = total;
+      }
+      if (!cancelled) setLiveTotals(next);
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [projects, prices]);
 
   // drawn after mount so "last six months" is based on the browser's clock, not the server's
@@ -112,41 +117,51 @@ export default function DashboardPage() {
     const saved = projects.filter(isEstimated).length;
     const average = totals.length ? totals.reduce((sum, total) => sum + total, 0) / totals.length : null;
     const value = totals.length ? totals.reduce((sum, total) => sum + total, 0) : null;
-    return { count: projects.length, saved, average, value, catalogue: CATALOGUE_MATERIALS.length };
-  }, [projects, liveTotals]);
+    return { count: projects.length, saved, average, value, catalogue: catalogueCount };
+  }, [projects, liveTotals, catalogueCount]);
 
   const recent = projects.slice(0, MAX_ROWS);
   // The resume card must show the same money the simple estimate opens at: build the
   // plan the way that screen does (counters -> spaces -> default loads/overrides) and price it.
-  const draftTotal = useMemo(() => {
-    if (!draft || !prices) return null;
-    const templateId = TEMPLATE_FOR_CODE[draft.template];
-    if (!templateId) return null;
-    try {
-      const draftSpaces = spacesFromCounts(templateId, draft.counts);
-      const defaults = defaultPlanAdditions({
-        projectType: PROJECT_TYPE_FOR_CODE[draft.template],
-        templateId,
-        spaces: draftSpaces,
-      });
-      return liveEstimate({
-        templateId,
-        specLevel: specLevelForQuality(draft.quality),
-        spaces: draftSpaces,
-        prices,
-        overrides: defaults.overrides,
-        specialLoadInstances: defaults.instances,
-      }).total;
-    } catch {
-      return null;
+  useEffect(() => {
+    if (!draft || !prices) {
+      setDraftTotal(null);
+      return;
     }
+    let cancelled = false;
+    void import("@/lib/estimate-live").then((pricing) => {
+      const templateId = pricing.TEMPLATE_FOR_CODE[draft.template];
+      if (!templateId) return;
+      try {
+        const draftSpaces = pricing.spacesFromCounts(templateId, draft.counts);
+        const defaults = pricing.defaultPlanAdditions({
+          projectType: pricing.PROJECT_TYPE_FOR_CODE[draft.template],
+          templateId,
+          spaces: draftSpaces,
+        });
+        const total = pricing.liveEstimate({
+          templateId,
+          specLevel: pricing.specLevelForQuality(draft.quality),
+          spaces: draftSpaces,
+          prices,
+          overrides: defaults.overrides,
+          specialLoadInstances: defaults.instances,
+        }).total;
+        if (!cancelled) setDraftTotal(total);
+      } catch {
+        if (!cancelled) setDraftTotal(null);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [draft, prices]);
   const chartMax = Math.max(1, ...months.map((month) => month.count));
 
   const stats: { label: string; value: string; icon: AppIconName; gold?: boolean }[] = [
     { label: "Total Estimates", value: String(summary.count), icon: "coins", gold: true },
     { label: "Saved Projects", value: String(summary.saved), icon: "folder" },
-    { label: "Catalogue Items", value: summary.catalogue.toLocaleString("en-GH"), icon: "cart" },
+    { label: "Catalogue Items", value: summary.catalogue == null ? "—" : summary.catalogue.toLocaleString("en-GH"), icon: "cart" },
     { label: "Avg. Project Cost", value: formatGhsOrNull(summary.average) ?? "—", icon: "trend" },
   ];
 
@@ -298,7 +313,7 @@ export default function DashboardPage() {
               <span>
                 <AppIcon name="cart" size={17} /> Catalogue Items
               </span>
-              <b>{summary.catalogue.toLocaleString("en-GH")}</b>
+              <b>{summary.catalogue == null ? "—" : summary.catalogue.toLocaleString("en-GH")}</b>
             </div>
             <div className="dash-summary-row">
               <span>
