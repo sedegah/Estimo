@@ -173,6 +173,12 @@ export default function EditMaterialPage() {
       }
 
       setItem({ ...item, ...draft, price_ghs: price ?? item.price_ghs, image_key: nextImageKey });
+      const refreshed = await listCatalogue();
+      const fresh = (refreshed ?? []).find((entry) => entry.id === item.id);
+      if (fresh) {
+        setItem(fresh);
+        setDraft((current) => (current ? { ...current, price: fresh.price_ghs == null ? "" : String(fresh.price_ghs) } : current));
+      }
       setSaved("Material saved. The catalogue and app now use the new details and photo.");
     } finally {
       setSaving(false);

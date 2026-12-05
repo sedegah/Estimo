@@ -296,8 +296,8 @@ export function spacesFromCounts(templateId: string, counts: Record<string, numb
 }
 
 const PRICE_CACHE_KEY = "estimo_live_prices_v1";
-const PRICE_FRESH_MS = 60 * 60 * 1000;
-const PRICE_MAX_MS = 24 * 60 * 60 * 1000;
+const PRICE_FRESH_MS = 2 * 60 * 1000;
+const PRICE_MAX_MS = 15 * 60 * 1000;
 
 type PriceCache = { prices: Record<string, PriceEntry>; fetchedAt: number };
 

@@ -216,14 +216,14 @@ async function listCatalogue(env: Env): Promise<Response> {
   const { results } = await env.DB
     .prepare(
       `SELECT i.id, i.code, i.name, i.category, i.unit, i.spec, i.tier, i.relevance, i.keywords, i.image_key,
-              (SELECT p.price_ghs FROM catalogue_prices p WHERE p.item_id = i.id ORDER BY p.effective_from DESC LIMIT 1) AS price_ghs,
-              (SELECT p.brand FROM catalogue_prices p WHERE p.item_id = i.id ORDER BY p.effective_from DESC LIMIT 1) AS price_brand,
-              (SELECT p.source FROM catalogue_prices p WHERE p.item_id = i.id ORDER BY p.effective_from DESC LIMIT 1) AS price_source,
-              (SELECT p.effective_from FROM catalogue_prices p WHERE p.item_id = i.id ORDER BY p.effective_from DESC LIMIT 1) AS price_updated_at
+              (SELECT p.price_ghs FROM catalogue_prices p WHERE p.item_id = i.id ORDER BY p.effective_from DESC, p.rowid DESC LIMIT 1) AS price_ghs,
+              (SELECT p.brand FROM catalogue_prices p WHERE p.item_id = i.id ORDER BY p.effective_from DESC, p.rowid DESC LIMIT 1) AS price_brand,
+              (SELECT p.source FROM catalogue_prices p WHERE p.item_id = i.id ORDER BY p.effective_from DESC, p.rowid DESC LIMIT 1) AS price_source,
+              (SELECT p.effective_from FROM catalogue_prices p WHERE p.item_id = i.id ORDER BY p.effective_from DESC, p.rowid DESC LIMIT 1) AS price_updated_at
        FROM catalogue_items i WHERE i.active = 1 ORDER BY i.name LIMIT 500`,
     )
     .all<CatalogueRow>();
-  return json({ ok: true, items: results ?? [] }, 200, "public, max-age=60, s-maxage=300, stale-while-revalidate=600");
+  return json({ ok: true, items: results ?? [] }, 200, "public, max-age=30, s-maxage=60, stale-while-revalidate=120");
 }
 
 const IMAGE_TYPES: Record<string, string> = {

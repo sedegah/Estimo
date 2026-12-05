@@ -59,7 +59,7 @@ export function materialImageUrl(key?: string | null): string {
   return `${base}/${key}`;
 }
 export async function listCatalogue(): Promise<CatalogueItem[] | null> {
-  const response = await call("/catalogue");
+  const response = await call(`/catalogue?fresh=${Date.now()}`);
   if (!response?.ok) return null;
   const body = (await response.json()) as { items?: CatalogueItem[] };
   return body.items ?? [];
