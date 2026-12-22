@@ -51,25 +51,35 @@ touched in the website.
 
 | Variable | Meaning |
 | --- | --- |
-| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | **Admin** Clerk app publishable key (the separate `estimo-admin` instance) |
+| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | **Admin** Clerk app publishable key (the legacy admin login) |
+| `NEXT_PUBLIC_CLERK_PROD_PUBLISHABLE_KEY` | **Production** Clerk publishable key (`pk_live_…`), for `admin.estimo.live` |
 | `NEXT_PUBLIC_ESTIMO_API_URL` | Same data API |
 | `NEXT_PUBLIC_ESTIMO_IMAGES_URL` | Same image base URL |
 
-The console is served from `estimo-console-k7m2q9.sedegahkimathi.workers.dev`. A production
-`pk_live_` key belongs to `estimo.live` and is rejected by Clerk on that host (the console then
-stays on its loading screen forever), so the console must use its own Admin Clerk app. The key is
-baked in at build time: if `admin/.env.local` is missing, the built console shows
-“Admin needs NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY…”. Deploy with `npm run deploy` inside `admin/` once
-that file exists. Staff need an account in that Admin Clerk app.
+The console itself is still hosted on the `estimo-console-k7m2q9` Cloudflare Worker, but
+`admin.estimo.live` is a Vercel host rewrite to that Worker. Production Clerk keys are restricted to
+the `estimo.live` domain, so the console uses the production key on `admin.estimo.live` and its
+separate Admin Clerk app everywhere else:
+
+- **`https://admin.estimo.live`** — normal production Estimo login (`pk_live_…`).
+- **`https://admin.estimo.live/?legacy=1`** — legacy Admin Clerk sign-in, so every existing admin
+  account keeps working. The sign-in screen links between the two doors.
+- **`https://estimo-console-k7m2q9.sedegahkimathi.workers.dev`** — redirects to
+  `admin.estimo.live` with `legacy=1`, so old desktop builds reach the new front door and their
+  saved admin logins still work without reinstalling.
+
+If `admin/.env.local` is missing either key, rebuild with `npm run deploy` inside `admin/`.
 
 ### Data API worker
 
 Vars: `ADMIN_USER_IDS` (comma-separated Clerk user ids, optional allowlist),
 `ADMIN_CLERK_PUBLISHABLE_KEY`. Secrets: `CLERK_PUBLISHABLE_KEY`, `DB_PEPPER`.
 
-`ADMIN_CLERK_PUBLISHABLE_KEY` must be the **same Admin Clerk app key** the console is built with,
-so worker verification and console sessions agree. With no allowlist, any signed-in user of that
-Admin app passes the admin check; set `ADMIN_USER_IDS` to restrict it to specific user ids.
+`ADMIN_CLERK_PUBLISHABLE_KEY` must match the Admin Clerk app key, and `CLERK_PUBLISHABLE_KEY` must
+be the production key. Admin endpoints verify a bearer token against **both** instances, so calls
+from `admin.estimo.live` (production login) and the legacy admin login both pass. With no allowlist,
+any signed-in user of either instance passes; set `ADMIN_USER_IDS` to restrict it to specific user
+ids. Worker CORS answers preflight with `Access-Control-Allow-Origin: *`.
 
 `DB_PEPPER` must never change after data exists: `owner_key` is derived from it, so a new pepper
 disconnects every stored row from its owner.

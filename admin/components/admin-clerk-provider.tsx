@@ -23,6 +23,16 @@ export function AdminClerkProvider({
   const [publishableKey, setPublishableKey] = useState<string | null>(null);
 
   useEffect(() => {
+    // Old desktop builds still open the workers.dev address. Send them to the new
+    // front door with the legacy login selected, so their existing admin account
+    // keeps working without reinstalling.
+    if (window.location.hostname.endsWith(".workers.dev")) {
+      const target = new URL(window.location.href);
+      target.hostname = "admin.estimo.live";
+      target.searchParams.set("legacy", "1");
+      window.location.replace(target.toString());
+      return;
+    }
     const legacy = new URLSearchParams(window.location.search).get("legacy") === "1";
     const useProduction = window.location.hostname === "admin.estimo.live" && !legacy && Boolean(prodKey);
     setPublishableKey(useProduction ? prodKey : adminKey);
