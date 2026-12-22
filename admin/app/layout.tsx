@@ -17,10 +17,11 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  // admin.estimo.live signs in with production Clerk; the workers.dev console keeps
-  // its own Admin Clerk instance so existing admin logins are not lost.
+  // The admin app has its own production Clerk instance (admin.estimo.live), separate
+  // from the customer website. The legacy Admin Clerk key remains only as an escape
+  // hatch so older admin accounts keep working until they are migrated.
   const publishableKey = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY;
-  const productionKey = process.env.NEXT_PUBLIC_CLERK_PROD_PUBLISHABLE_KEY;
+  const legacyKey = process.env.NEXT_PUBLIC_CLERK_LEGACY_PUBLISHABLE_KEY;
   return (
     <html lang="en">
       <head>
@@ -33,7 +34,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body style={{ margin: 0 }}>
         {publishableKey ? (
-          <AdminClerkProvider adminKey={publishableKey} prodKey={productionKey ?? ""}>
+          <AdminClerkProvider adminKey={publishableKey} legacyKey={legacyKey ?? ""}>
             <RouteLoading />
             {children}
           </AdminClerkProvider>

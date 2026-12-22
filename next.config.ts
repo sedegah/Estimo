@@ -38,7 +38,16 @@ const nextConfig: NextConfig = {
     };
   },
   async headers() {
-    return [{ source: "/(.*)", headers: securityHeaders }];
+    return [
+      { source: "/(.*)", headers: securityHeaders },
+      {
+        // Admin HTML is served from the Cloudflare Worker and changes chunk hashes on
+        // every worker deploy; never let Vercel cache proxied admin HTML pages.
+        source: "/((?!_next/static|brand|fonts|favicon\\.ico).*)",
+        has: [{ type: "host", value: "admin.estimo.live" }],
+        headers: [{ key: "Cache-Control", value: "no-store, must-revalidate" }],
+      },
+    ];
   },
 };
 

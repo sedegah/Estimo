@@ -53,7 +53,7 @@ export function AuthScreen() {
         ) : null}
         {door === "legacy" && onNewHost ? (
           <a className="auth-switch" href="/">
-            Sign in with your normal Estimo account instead
+            Sign in with your Estimo Admin account instead
           </a>
         ) : null}
       </section>
