@@ -1,20 +1,9 @@
 "use client";
 
 import { SignIn } from "@clerk/nextjs";
-import { useEffect, useState } from "react";
 
 /** Branded sign-in screen: navy brand panel, Clerk card on the right. */
 export function AuthScreen() {
-  const [door, setDoor] = useState<"prod" | "legacy" | null>(null);
-  const [onNewHost, setOnNewHost] = useState(false);
-
-  useEffect(() => {
-    const newHost = window.location.hostname === "admin.estimo.live";
-    const legacy = new URLSearchParams(window.location.search).get("legacy") === "1";
-    setOnNewHost(newHost);
-    setDoor(newHost ? (legacy ? "legacy" : "prod") : "legacy");
-  }, []);
-
   return (
     <div className="auth-split">
       <section className="auth-visual">
@@ -46,16 +35,6 @@ export function AuthScreen() {
             },
           }}
         />
-        {door === "prod" ? (
-          <a className="auth-switch" href="/?legacy=1">
-            Have an older admin login? Use the legacy admin sign-in
-          </a>
-        ) : null}
-        {door === "legacy" && onNewHost ? (
-          <a className="auth-switch" href="/">
-            Sign in with your Estimo Admin account instead
-          </a>
-        ) : null}
       </section>
     </div>
   );

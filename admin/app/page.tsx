@@ -1,11 +1,12 @@
 "use client";
 
-import { SignIn, useClerk, useUser } from "@clerk/nextjs";
+import { SignIn, useUser } from "@clerk/nextjs";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { deleteItem, listCatalogue, materialImageUrl, setPrice, setUnit, type CatalogueItem } from "@/lib/api";
 import { ConsoleRail } from "@/components/console-rail";
+import { SignOutButton } from "@/components/sign-out-button";
 import { AuthScreen } from "./auth-screen";
 import { LoadingScreen } from "./loading-screen";
 
@@ -65,7 +66,6 @@ function Pager({ page, pageCount, onChange }: { page: number; pageCount: number;
 
 function AdminPageContent() {
   const { isLoaded, isSignedIn, user } = useUser();
-  const { signOut } = useClerk();
   const params = useSearchParams();
 
   // The rail switches tabs by changing ?tab=, so the URL is the single source of
@@ -228,7 +228,7 @@ function AdminPageContent() {
         </div>
         <div className="topbar-right">
           <span className="topbar-user">{user?.primaryEmailAddress?.emailAddress}</span>
-          <button className="btn btn-outline-light btn-sm" type="button" onClick={() => void signOut()}>Sign out</button>
+          <SignOutButton className="btn btn-outline-light btn-sm">Sign out</SignOutButton>
         </div>
       </header>
 
@@ -445,7 +445,7 @@ function AdminPageContent() {
                     <strong>Signed in as</strong>
                     <small>{user?.primaryEmailAddress?.emailAddress ?? "—"}</small>
                   </div>
-                  <button className="btn btn-sm" type="button" onClick={() => void signOut()}>Sign out</button>
+                  <SignOutButton className="btn btn-sm">Sign out</SignOutButton>
                 </div>
               </section>
 

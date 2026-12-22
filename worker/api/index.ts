@@ -19,7 +19,6 @@ type Env = {
   DB_PEPPER: string;
   ADMIN_USER_IDS?: string;
   ADMIN_CLERK_PUBLISHABLE_KEY?: string;
-  ADMIN_LEGACY_CLERK_PUBLISHABLE_KEY?: string;
 };
 
 type SessionClaims = { sub: string; exp?: number; nbf?: number; iss?: string };
@@ -522,11 +521,7 @@ export default {
     // legacy workers.dev console (Admin Clerk app), so accept either instance.
     let claims: SessionClaims | null = null;
     if (adminPath) {
-      for (const key of [
-        env.ADMIN_CLERK_PUBLISHABLE_KEY,
-        env.ADMIN_LEGACY_CLERK_PUBLISHABLE_KEY,
-        env.CLERK_PUBLISHABLE_KEY,
-      ]) {
+      for (const key of [env.ADMIN_CLERK_PUBLISHABLE_KEY, env.CLERK_PUBLISHABLE_KEY]) {
         if (!key) continue;
         claims = await verifySession(token, key);
         if (claims) break;

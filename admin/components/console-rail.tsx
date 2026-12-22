@@ -22,7 +22,6 @@ export function ConsoleRail({ active }: { active?: string }) {
   const pathname = usePathname();
   const params = useSearchParams();
   const { isLoaded, isSignedIn, user } = useUser();
-  const { signOut } = useClerk();
 
   const tab = params.get("tab");
   const current =
@@ -49,9 +48,7 @@ export function ConsoleRail({ active }: { active?: string }) {
         {!isLoaded ? null : isSignedIn ? (
           <>
             <p className="rail-who">{user?.primaryEmailAddress?.emailAddress ?? "Signed in"}</p>
-            <button className="rail-item" type="button" onClick={() => void signOut({ redirectUrl: "/" })}>
-              Sign out
-            </button>
+            <SignOutButton className="rail-item">Sign out</SignOutButton>
           </>
         ) : (
           <Link className="rail-item" href="/signin">Sign in</Link>
