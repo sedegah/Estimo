@@ -47,21 +47,27 @@ Anything described above as development or not done must not be presented as pro
 `.env` is ignored by git. All reads go through `lib/env.ts`, which is the only place `process.env` is
 touched in the website.
 
-### Admin application (`admin/.env`)
+### Admin application (`admin/.env.local`)
 
 | Variable | Meaning |
 | --- | --- |
-| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | Admin Clerk app, public |
-| `CLERK_SECRET_KEY` | Admin Clerk app, server side |
+| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | **Production** Clerk publishable key (`pk_live_…`), same instance as the website |
 | `NEXT_PUBLIC_ESTIMO_API_URL` | Same data API |
+| `NEXT_PUBLIC_ESTIMO_IMAGES_URL` | Same image base URL |
 
-The publishable key is also baked into the packaged server as a fallback, because a stand-alone build has
-no `.env` at runtime.
+The console signs in against the production Clerk instance, so a staff account is a normal Estimo
+account. These are baked in at build time: if `admin/.env.local` is missing, the built console shows
+“Admin needs NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY (the production pk_live_ key) in its environment.”
+Deploy with `npm run deploy` inside `admin/` once that file exists.
 
 ### Data API worker
 
 Vars: `ADMIN_USER_IDS` (comma-separated Clerk user ids, optional allowlist),
 `ADMIN_CLERK_PUBLISHABLE_KEY`. Secrets: `CLERK_PUBLISHABLE_KEY`, `DB_PEPPER`.
+
+`ADMIN_CLERK_PUBLISHABLE_KEY` must be the **same production `pk_live_` key** as the console.
+With no allowlist, any signed-in production user passes the admin check; set `ADMIN_USER_IDS` to
+restrict it to specific user ids.
 
 `DB_PEPPER` must never change after data exists: `owner_key` is derived from it, so a new pepper
 disconnects every stored row from its owner.
