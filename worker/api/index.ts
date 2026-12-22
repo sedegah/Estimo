@@ -517,7 +517,18 @@ export default {
     if (!token) return json({ ok: false, error: "unauthorized" }, 401);
 
     const adminPath = url.pathname.startsWith("/admin/") || url.pathname === "/whoami";
-    const claims = await verifySession(token, adminPath && env.ADMIN_CLERK_PUBLISHABLE_KEY ? env.ADMIN_CLERK_PUBLISHABLE_KEY : env.CLERK_PUBLISHABLE_KEY);
+    // Admin calls can come from either admin.estimo.live (production login) or the
+    // legacy workers.dev console (Admin Clerk app), so accept either instance.
+    let claims: SessionClaims | null = null;
+    if (adminPath) {
+      for (const key of [env.ADMIN_CLERK_PUBLISHABLE_KEY, env.CLERK_PUBLISHABLE_KEY]) {
+        if (!key) continue;
+        claims = await verifySession(token, key);
+        if (claims) break;
+      }
+    } else {
+      claims = await verifySession(token, env.CLERK_PUBLISHABLE_KEY);
+    }
     if (!claims) return json({ ok: false, error: "invalid_session" }, 401);
 
     const owner = await ownerKey(claims.sub, env.DB_PEPPER);

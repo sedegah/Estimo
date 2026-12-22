@@ -1,16 +1,26 @@
 import type { Metadata } from "next";
-import { ClerkProvider } from "@clerk/nextjs";
 import { RouteLoading } from "./route-loading";
+import { AdminClerkProvider } from "@/components/admin-clerk-provider";
 import "../styles/fonts.css";
 import "../styles/admin.css";
 
-export const metadata: Metadata = { title: "ESTIMO Admin" };
+export const metadata: Metadata = {
+  title: "ESTIMO Admin",
+  icons: {
+    icon: [
+      { url: "/brand/estimo-favicon-32.png", sizes: "32x32", type: "image/png" },
+      { url: "/brand/estimo-favicon-16.png", sizes: "16x16", type: "image/png" },
+    ],
+    apple: [{ url: "/brand/estimo-favicon-180.png", sizes: "180x180", type: "image/png" }],
+    shortcut: "/brand/estimo-favicon-32.png",
+  },
+};
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  // The console runs on a workers.dev host, so it signs in with its own Admin Clerk
-  // instance. Production pk_live_ keys are restricted to the estimo.live domain and
-  // would leave this screen loading forever.
+  // admin.estimo.live signs in with production Clerk; the workers.dev console keeps
+  // its own Admin Clerk instance so existing admin logins are not lost.
   const publishableKey = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY;
+  const productionKey = process.env.NEXT_PUBLIC_CLERK_PROD_PUBLISHABLE_KEY;
   return (
     <html lang="en">
       <head>
@@ -23,10 +33,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body style={{ margin: 0 }}>
         {publishableKey ? (
-          <ClerkProvider publishableKey={publishableKey}>
+          <AdminClerkProvider adminKey={publishableKey} prodKey={productionKey ?? ""}>
             <RouteLoading />
             {children}
-          </ClerkProvider>
+          </AdminClerkProvider>
         ) : (
           <p style={{ fontFamily: "system-ui, sans-serif", padding: 32 }}>
             Admin needs NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY (the Admin Clerk app key) in its environment.

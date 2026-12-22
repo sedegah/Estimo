@@ -7,7 +7,7 @@
 const { app, BrowserWindow, Menu, shell, dialog } = require("electron");
 const { checkForUpdates } = require("./updater");
 
-const CONSOLE_URL = process.env.ESTIMO_CONSOLE_URL || "https://estimo-console-k7m2q9.sedegahkimathi.workers.dev";
+const CONSOLE_URL = process.env.ESTIMO_CONSOLE_URL || "https://admin.estimo.live";
 
 const OFFLINE_PAGE = `data:text/html;charset=utf-8,${encodeURIComponent(`<!doctype html>
 <html lang="en">

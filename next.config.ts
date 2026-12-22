@@ -22,6 +22,21 @@ const nextConfig: NextConfig = {
       { source: "/home", destination: "/", permanent: true },
     ];
   },
+  async rewrites() {
+    return {
+      beforeFiles: [
+        // The admin console stays hosted on its Cloudflare Worker; Vercel supplies
+        // the admin.estimo.live front door so production Clerk accepts the origin.
+        {
+          source: "/:path*",
+          has: [{ type: "host", value: "admin.estimo.live" }],
+          destination: "https://estimo-console-k7m2q9.sedegahkimathi.workers.dev/:path*",
+        },
+      ],
+      afterFiles: [],
+      fallback: [],
+    };
+  },
   async headers() {
     return [{ source: "/(.*)", headers: securityHeaders }];
   },
