@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { useClerk, useUser } from "@clerk/nextjs";
+import { SignOutButton } from "@/components/sign-out-button";
+import { useUser } from "@clerk/nextjs";
 
 const MANAGE = [
   { label: "Prices", href: "/" },
