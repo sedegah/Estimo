@@ -51,23 +51,25 @@ touched in the website.
 
 | Variable | Meaning |
 | --- | --- |
-| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | **Production** Clerk publishable key (`pk_live_…`), same instance as the website |
+| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | **Admin** Clerk app publishable key (the separate `estimo-admin` instance) |
 | `NEXT_PUBLIC_ESTIMO_API_URL` | Same data API |
 | `NEXT_PUBLIC_ESTIMO_IMAGES_URL` | Same image base URL |
 
-The console signs in against the production Clerk instance, so a staff account is a normal Estimo
-account. These are baked in at build time: if `admin/.env.local` is missing, the built console shows
-“Admin needs NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY (the production pk_live_ key) in its environment.”
-Deploy with `npm run deploy` inside `admin/` once that file exists.
+The console is served from `estimo-console-k7m2q9.sedegahkimathi.workers.dev`. A production
+`pk_live_` key belongs to `estimo.live` and is rejected by Clerk on that host (the console then
+stays on its loading screen forever), so the console must use its own Admin Clerk app. The key is
+baked in at build time: if `admin/.env.local` is missing, the built console shows
+“Admin needs NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY…”. Deploy with `npm run deploy` inside `admin/` once
+that file exists. Staff need an account in that Admin Clerk app.
 
 ### Data API worker
 
 Vars: `ADMIN_USER_IDS` (comma-separated Clerk user ids, optional allowlist),
 `ADMIN_CLERK_PUBLISHABLE_KEY`. Secrets: `CLERK_PUBLISHABLE_KEY`, `DB_PEPPER`.
 
-`ADMIN_CLERK_PUBLISHABLE_KEY` must be the **same production `pk_live_` key** as the console.
-With no allowlist, any signed-in production user passes the admin check; set `ADMIN_USER_IDS` to
-restrict it to specific user ids.
+`ADMIN_CLERK_PUBLISHABLE_KEY` must be the **same Admin Clerk app key** the console is built with,
+so worker verification and console sessions agree. With no allowlist, any signed-in user of that
+Admin app passes the admin check; set `ADMIN_USER_IDS` to restrict it to specific user ids.
 
 `DB_PEPPER` must never change after data exists: `owner_key` is derived from it, so a new pepper
 disconnects every stored row from its owner.

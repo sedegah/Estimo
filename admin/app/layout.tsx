@@ -7,8 +7,9 @@ import "../styles/admin.css";
 export const metadata: Metadata = { title: "ESTIMO Admin" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  // the console signs in with the same production Clerk instance as the site: no test key
-  // fallback, because a stale instance silently refuses every real session
+  // The console runs on a workers.dev host, so it signs in with its own Admin Clerk
+  // instance. Production pk_live_ keys are restricted to the estimo.live domain and
+  // would leave this screen loading forever.
   const publishableKey = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY;
   return (
     <html lang="en">
@@ -28,7 +29,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           </ClerkProvider>
         ) : (
           <p style={{ fontFamily: "system-ui, sans-serif", padding: 32 }}>
-            Admin needs NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY (the production pk_live_ key) in its environment.
+            Admin needs NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY (the Admin Clerk app key) in its environment.
           </p>
         )}
       </body>
