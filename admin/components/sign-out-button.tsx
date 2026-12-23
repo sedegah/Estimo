@@ -13,7 +13,7 @@ export function SignOutButton({
   className?: string;
   children?: React.ReactNode;
 }) {
-  const { signOut } = useClerk();
+  const clerk = useClerk();
   const [busy, setBusy] = useState(false);
 
   const handle = async () => {
@@ -22,12 +22,18 @@ export function SignOutButton({
     try {
       window.sessionStorage.setItem(SIGNING_OUT_KEY, "1");
     } catch {}
+
+    const timeout = new Promise((resolve) => window.setTimeout(resolve, 4000));
     try {
-      // Never leave the button spinning forever if Clerk's sign-out request stalls.
-      await Promise.race([
-        signOut(),
-        new Promise((resolve) => window.setTimeout(resolve, 4000)),
-      ]);
+      // Clerk's signOut() has been stalling in production; removing the active
+      // sessions through the client API revokes them on the server and updates
+      // the client state immediately. Fall back to signOut() if there is none.
+      const sessions = clerk.client?.sessions ?? [];
+      if (sessions.length) {
+        await Promise.race([Promise.allSettled(sessions.map((session) => session.remove())), timeout]);
+      } else {
+        await Promise.race([clerk.signOut(), timeout]);
+      }
     } catch {}
     try {
       window.sessionStorage.removeItem(SIGNING_OUT_KEY);

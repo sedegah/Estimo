@@ -4,6 +4,10 @@ import { AdminClerkProvider } from "@/components/admin-clerk-provider";
 import "../styles/fonts.css";
 import "../styles/admin.css";
 
+// Server-render every admin request so a deploy never leaves an old HTML shell
+// pointing at chunk names that no longer exist.
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "ESTIMO Admin",
   icons: {

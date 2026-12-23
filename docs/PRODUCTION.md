@@ -51,35 +51,42 @@ touched in the website.
 
 | Variable | Meaning |
 | --- | --- |
-| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | **Admin** Clerk app publishable key (the legacy admin login) |
-| `NEXT_PUBLIC_CLERK_PROD_PUBLISHABLE_KEY` | **Production** Clerk publishable key (`pk_live_…`), for `admin.estimo.live` |
+| `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` | **Admin production** Clerk publishable key (`pk_live_…` for `clerk.admin.estimo.live`) |
+| `CLERK_SECRET_KEY` | Admin production Clerk secret key (server side) |
+| `NEXT_PUBLIC_CLERK_LEGACY_PUBLISHABLE_KEY` | Old Admin development key, kept only for `?legacy=1` |
 | `NEXT_PUBLIC_ESTIMO_API_URL` | Same data API |
 | `NEXT_PUBLIC_ESTIMO_IMAGES_URL` | Same image base URL |
 
-The console itself is still hosted on the `estimo-console-k7m2q9` Cloudflare Worker, but
-`admin.estimo.live` is a Vercel host rewrite to that Worker. Production Clerk keys are restricted to
-the `estimo.live` domain, so the console uses the production key on `admin.estimo.live` and its
-separate Admin Clerk app everywhere else:
+The admin application has its **own production Clerk instance**
+(`clerk.admin.estimo.live`), separate from the customer website. The console is hosted on the
+`estimo-console-k7m2q9` Cloudflare Worker, while `admin.estimo.live` is a Vercel host rewrite to that
+Worker. Clerk production domains require these DNS records (see Clerk Dashboard → Domains):
 
-- **`https://admin.estimo.live`** — normal production Estimo login (`pk_live_…`).
-- **`https://admin.estimo.live/?legacy=1`** — legacy Admin Clerk sign-in, so every existing admin
-  account keeps working. The sign-in screen links between the two doors.
-- **`https://estimo-console-k7m2q9.sedegahkimathi.workers.dev`** — redirects to
-  `admin.estimo.live` with `legacy=1`, so old desktop builds reach the new front door and their
-  saved admin logins still work without reinstalling.
+- CNAME `clerk.admin` → `frontend-api.clerk.services`
+- CNAME `accounts.admin` → `accounts.clerk.services`
+- CNAME `clkmail.admin` → `mail.ezez4e43a5fe.clerk.services`
+- CNAME `clk._domainkey.admin` → `dkim1.ezez4e43a5fe.clerk.services`
+- CNAME `clk2._domainkey.admin` → `dkim2.ezez4e43a5fe.clerk.services`
+- TXT `_dmarc.admin` → `v=DMARC1; p=none;`
 
-If `admin/.env.local` is missing either key, rebuild with `npm run deploy` inside `admin/`.
+- **`https://admin.estimo.live`** — Admin production login (`pk_live_…`); no development badge.
+- **`https://admin.estimo.live/?legacy=1`** — old Admin Clerk sign-in, kept while old admin
+  accounts are migrated. The sign-in screen links between the two doors.
+- **`https://estimo-console-k7m2q9.sedegahkimathi.workers.dev`** — old Electron builds are kept on
+  the legacy login here so they do not open Chrome; browsers are sent to `admin.estimo.live`.
+
+If `admin/.env.local` is missing its keys, rebuild with `npm run deploy` inside `admin/`.
 
 ### Data API worker
 
 Vars: `ADMIN_USER_IDS` (comma-separated Clerk user ids, optional allowlist),
-`ADMIN_CLERK_PUBLISHABLE_KEY`. Secrets: `CLERK_PUBLISHABLE_KEY`, `DB_PEPPER`.
+`ADMIN_CLERK_PUBLISHABLE_KEY` (Admin production), `ADMIN_LEGACY_CLERK_PUBLISHABLE_KEY` (Admin
+development). Secrets: `CLERK_PUBLISHABLE_KEY` (customer production), `DB_PEPPER`.
 
-`ADMIN_CLERK_PUBLISHABLE_KEY` must match the Admin Clerk app key, and `CLERK_PUBLISHABLE_KEY` must
-be the production key. Admin endpoints verify a bearer token against **both** instances, so calls
-from `admin.estimo.live` (production login) and the legacy admin login both pass. With no allowlist,
-any signed-in user of either instance passes; set `ADMIN_USER_IDS` to restrict it to specific user
-ids. Worker CORS answers preflight with `Access-Control-Allow-Origin: *`.
+Admin endpoints verify a bearer token against the Admin production key, the Admin legacy key, and
+the customer production key, in that order, so all valid admin sessions pass. With no allowlist any
+signed-in user of those instances passes; set `ADMIN_USER_IDS` to restrict it. Worker CORS answers
+preflight with `Access-Control-Allow-Origin: *`.
 
 `DB_PEPPER` must never change after data exists: `owner_key` is derived from it, so a new pepper
 disconnects every stored row from its owner.
