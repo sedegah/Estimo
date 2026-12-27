@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="public/brand/estimo-logo-horizontal-dark.png">
+    <img src="public/brand/estimo-logo-horizontal-light.png" alt="ESTIMO" width="420">
+  </picture>
+</p>
+
 # ESTIMO
 
 ESTIMO helps people in Ghana work out what an electrical job will cost before the work starts.
