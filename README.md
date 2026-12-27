@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="public/brand/estimo-logo-horizontal-dark.png">
-    <img src="public/brand/estimo-logo-horizontal-light.png" alt="ESTIMO" width="420">
+    <source media="(prefers-color-scheme: dark)" srcset="public/brand/estimo-mark-dark.png">
+    <img src="public/brand/estimo-mark-light.png" alt="ESTIMO" width="140">
   </picture>
 </p>
 
