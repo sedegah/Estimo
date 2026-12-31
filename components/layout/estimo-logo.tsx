@@ -3,7 +3,7 @@
 type LogoVariant = "dark" | "light";
 
 const HORIZONTAL: Record<LogoVariant, string> = {
-  // "dark" artwork is drawn for dark backgrounds (white wordmark, amber dots).
+  // "dark" artwork is drawn for dark backgrounds (white wordmark, yellow lightning bolt).
   dark: "/brand/estimo-logo-horizontal-dark.svg",
   light: "/brand/estimo-logo-horizontal-light.svg",
 };
