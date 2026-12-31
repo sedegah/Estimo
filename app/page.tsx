@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { FloorPlan } from "@/components/home/floor-plan";
 
 type Template = {
   label: string;
@@ -47,28 +46,34 @@ export default function Home() {
           <div className="home-copy">
             <p className="home-eyebrow">Electrical estimates, made visible</p>
             <h1>
-              Picture it lit.
+              Know the Cost.
               <br />{" "}
-              Then price it.
+              Before You Build.
             </h1>
             <p className="home-lead">
-              Choose the closest project and watch every light, socket and circuit appear in a simple first estimate.
-              You can adjust the details later.
+              Instant electrical estimating in Ghana<br className="home-lead-break" />{ " " }for homes, shops, offices and more.
             </p>
             <div className="home-actions">
-              <Link className="home-cta" href="/new-estimate">Start an estimate</Link>
-              <Link className="home-cta-outline" href="/catalogue">Check material prices</Link>
+              <Link className="home-cta" href="/new-estimate">
+                <svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+                  <rect x="4" y="2" width="16" height="20" rx="2" />
+                  <path d="M7 6h10M7.5 11h2m-1-1v2m6-1h2M7.5 17h2m-1-1v2m6-1h2" />
+                </svg>
+                Start an Estimate
+              </Link>
+              <Link className="home-cta-outline" href="/catalogue">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+                  <path d="m12 2 5 3-5 3-5-3 5-3m-5 3v6l5 3 5-3V5m-5 3v6M7 11l-5 3 5 3 5-3m-10 0v6l5 3 5-3v-6m-5 3v6m10-12 5 3-5 3-5-3m10 0v6l-5 3-5-3m5-3v6" />
+                </svg>
+                Check Material Prices
+              </Link>
             </div>
           </div>
 
-          <div className="home-plan">
-            <FloorPlan />
-            <ul className="home-plan-legend">
-              <li><span className="plan-symbol plan-symbol-light" aria-hidden="true" />Light point</li>
-              <li><span className="plan-symbol plan-symbol-socket" aria-hidden="true" />Socket</li>
-              <li><span className="plan-symbol plan-symbol-db" aria-hidden="true">DB</span>Distribution board</li>
-              <li><span className="plan-symbol plan-symbol-run" aria-hidden="true" />Circuit run</li>
-            </ul>
+          {/* Use the approved reference directly. The crop shows only the house
+              and diagonal accent, never the mockup's baked-in text or navigation. */}
+          <div className="home-visual" role="img" aria-label="Contemporary Ghanaian home with warm architectural lighting">
+            <div className="home-visual-crop" />
           </div>
         </div>
       </section>

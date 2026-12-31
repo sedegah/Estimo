@@ -8,13 +8,7 @@ export function AuthPanel({ tagline }: { tagline: string }) {
       </a>
 
       <svg className="auth-art" viewBox="0 0 400 300" aria-hidden="true">
-        <path d="M60 50V250" stroke="#F1F2EE" strokeWidth="10" strokeLinecap="round" fill="none" />
-        <path className="wire" pathLength={1} d="M60 50H300" />
-        <path className="wire" pathLength={1} d="M60 150H230" />
-        <path className="wire" pathLength={1} d="M60 250H300" />
-        <circle className="node" cx="300" cy="50" r="16" fill="#F5B301" />
-        <circle className="node" cx="230" cy="150" r="16" fill="#F5B301" />
-        <circle className="node" cx="300" cy="250" r="16" fill="#F5B301" />
+        <path d="M245 15 86 169h92l-58 116 191-168h-92z" fill="#FFC400" />
       </svg>
 
       <p className="auth-tagline">{tagline}</p>
